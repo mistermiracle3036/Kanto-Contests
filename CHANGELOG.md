@@ -1,13 +1,16 @@
 # Changelog
 
-## 0.37.69
+## 0.37.70
 
 **Updating from 0.37.62?** Here is everything since the last release.
 
+- **A STAR SEAL for your first MASTER win.** On Gold, Silver and Crystal,
+  winning a MASTER rank contest for the first time gives you the STAR
+  SEAL for Pokeball Seals. Without Pokeball Seals you see nothing new; if
+  you add it later, the seal is waiting in your SEAL CASE.
 - **Contest wins survive the Day-Care.** On Gold, Silver and Crystal, a
   POKeMON you leave at the Day-Care comes back with its contest wins, so
   the ribbons they earn are not lost.
-
 - **Contests follow Emerald's rules more closely.** A move that guards
   against startling, or that leaves its user easier to startle, lasts one
   round instead of the whole contest. A POKeMON too nervous to move no

@@ -5725,6 +5725,7 @@ local function kcGold(mod, VERSION)
         local plan = stagePlan
         local record = not ((plan and plan.record == false) or KCG.stageNoRecord)
         local won = place == 1
+        local sealNew = false
         if won and record then
           entrant.contestWins = entrant.contestWins or {}
           entrant.contestWins[kind] = (entrant.contestWins[kind] or 0) + 1
@@ -5750,6 +5751,16 @@ local function kcGold(mod, VERSION)
             if rank == "MASTER" then
               -- @trophy-keys: kanto_contests:master_cool kanto_contests:master_beauty kanto_contests:master_cute kanto_contests:master_smart kanto_contests:master_tough
               game.save.trophyUnlocks["kanto_contests:master_" .. tostring(kind):lower()] = true
+              -- Pokeball Seals (0.37.70; 2026-11-30):
+              -- the seal-grants contract in exchange/CONTRACTS.md. ONE key,
+              -- once per save, written whether or not Seals is installed
+              -- (its reader is ungated and reads the save later); never
+              -- touches another mod's key. Announced in our own closing box.
+              game.save.sealGrants = game.save.sealGrants or {}
+              if game.save.sealGrants["kanto_contests:master_win"] == nil then
+                game.save.sealGrants["kanto_contests:master_win"] = "STAR"
+                sealNew = true
+              end
             end
           end
         end
@@ -5790,8 +5801,15 @@ local function kcGold(mod, VERSION)
           world:showText("Not quite this\ntime. Practice!", backToLobby)
           return
         end
+        -- The grant above is written regardless (the contract's reader
+        -- picks it up if Seals is added later); only the ANNOUNCEMENT asks
+        -- whether Seals is loaded, so a player without it never reads about
+        -- a seal they cannot see (Desk 2026-11-30: "no-op without Pokeball
+        -- Seals"). mod.find: engine src/mods/Loader.lua api.find.
+        local sealLine = (sealNew and mod.find and mod.find("pokeball_seals"))
+          and "\fYou got the\nSTAR SEAL!" or ""
         -- dialogue-ok: %s is a contest category, six glyphs at most
-        world:showText(("Magnificent!\nTruly %s!"):format(kind), backToLobby)
+        world:showText(("Magnificent!\nTruly %s!"):format(kind) .. sealLine, backToLobby)
       end,
     })
     end
@@ -6627,7 +6645,7 @@ local function kcGold(mod, VERSION)
 end
 
 return function(mod)
-  local VERSION = "0.37.69"
+  local VERSION = "0.37.70"
   mod.exports.version = VERSION
   mod.exports.owns = {
     trainers = { "OPP_KC_JUDGE" },

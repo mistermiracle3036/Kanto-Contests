@@ -1,7 +1,7 @@
 {
   "id": "kanto_contests",
   "name": "Contests",
-  "version": "0.37.69",
+  "version": "0.37.70",
   "api": 2,
   "games": [
     "gen1",

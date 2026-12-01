@@ -12,6 +12,10 @@ data.moves=assert(loadfile(cache..'/moves.lua'))()
 data.gen2Trainers=assert(loadfile(cache..'/trainers.lua'))()
 data.gen2Tilesets=assert(loadfile(cache..'/tilesets.lua'))()
 data.gen2Maps=assert(loadfile(cache..'/maps.lua'))()
+-- engine v0.4.8 ItemEffects.useOnMon reads ROM text for an egg (_ItemCantUseOnEggText);
+-- the fixture's text table lacks it, so fill in the cache's own lines as the game has them
+data.text=data.text or {}
+for k,v in pairs(assert(loadfile(cache..'/rom_text.lua'))()) do if data.text[k]==nil then data.text[k]=v end end
 data.gen2Scripts=assert(loadfile(cache..'/scripts.lua'))()
 data.audio=assert(loadfile(cache..'/audio.lua'))()
 data.type_chart=assert(loadfile(cache..'/type_chart.lua'))()
@@ -238,6 +242,17 @@ for _,h in ipairs(halls) do
   checkCastContext('won','finished '..h[3]..' stage')
   until_(function() return w.map.id==h[1] end,'result returns to lobby')
   checkCastContext('queue','next '..h[3]..' queue after win')
+  -- 0.37.70: the first MASTER win grants Pokeball Seals' STAR SEAL, announced once
+  local sealPages=0
+  for _,t in ipairs(textLog) do if tostring(t):find('STAR SEAL!',1,true) then sealPages=sealPages+1 end end
+  local grant=game.save.sealGrants and game.save.sealGrants['kanto_contests:master_win']
+  if h[3]=='MASTER' then
+    T.eq(grant,'STAR','first MASTER win writes the STAR SEAL grant, Seals or not')
+    T.eq(sealPages,0,'without Pokeball Seals the seal is not announced')
+  else
+    T.eq(grant,nil,h[3]..' win grants no seal')
+    T.eq(sealPages,0,h[3]..' win does not announce a seal')
+  end
   T.eq(#game.save.party,6,'full party restored after '..h[3])
   T.eq(game.save.party[3].nickname,'MON3','party order restored')
   T.eq(game.save.mail.party[3].message,'MY LETTER','party mail restored')
@@ -247,6 +262,26 @@ until_(function() return game.save.kcFantinaChallenge.given end,'Fantina approac
 T.eq(game.save.inventory[dusk.item],1,'approach grants one stone')
 for _=1,12 do tick() end
 T.check(not dusk.needed('MASTER'),'later MASTER contests do not force Fantina')
+do -- with Pokeball Seals loaded: announced on the first MASTER win, once per save
+  -- a stand-in Seals entry, exactly what Loader's api.find reads (enabled, not failed, exports)
+  r.loader.mods.pokeball_seals={enabled=true,manifest={version='0.6.14'}}
+  r.loader.exports.pokeball_seals={}
+  game.save.sealGrants['kanto_contests:master_win']=nil   -- as a fresh save's first MASTER win
+  local function masterWin(label)
+    enter('KC_BLACKTHORN_CONTEST_HALL')
+    until_(function() local top=game.stack:top();return top and top.E end,label..' judging')
+    game.stack:top().onDone(1,{{who=1,total=200},{who=2,total=100},{who=3,total=80},{who=4,total=60}})
+    until_(function() return w.map.id=='KC_BLACKTHORN_CONTEST_HALL' end,label..' returns to lobby')
+    local n=0
+    for _,t in ipairs(textLog) do if tostring(t):find('STAR SEAL!',1,true) then n=n+1 end end
+    return n
+  end
+  T.eq(masterWin('Seals MASTER'),1,'with Seals the first MASTER win announces the STAR SEAL once')
+  T.eq(game.save.sealGrants['kanto_contests:master_win'],'STAR','grant written')
+  T.eq(masterWin('later MASTER'),0,'a later MASTER win does not announce it again')
+  T.eq(game.save.sealGrants['kanto_contests:master_win'],'STAR','grant kept')
+  r.loader.mods.pokeball_seals=nil;r.loader.exports.pokeball_seals=nil
+end
 T.check(not dusk.give(game.save,data),'reward cannot be claimed twice')
 T.eq(game.save.inventory[dusk.item],1,'one-time reward stays one')
 

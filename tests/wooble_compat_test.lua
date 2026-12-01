@@ -11,6 +11,10 @@ for key,file in pairs({pokemon='pokemon',moves='moves',gen2Trainers='trainers',
   items='items',gen2Marts='marts',gen2Encounters='encounters'}) do
   data[key]=assert(loadfile(cache..'/'..file..'.lua'))()
 end
+-- engine v0.4.8 ItemEffects.useOnMon reads ROM text (_ItemCantUseOnEggText);
+-- fill the fixture's text table from the cache, as the game has it
+data.text=data.text or {}
+for k,v in pairs(assert(loadfile(cache..'/rom_text.lua'))()) do if data.text[k]==nil then data.text[k]=v end end
 local SaveData=require('src.core.SaveData')
 local original=SaveData.loadOptions
 SaveData.loadOptions=function(...)
