@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.37.70
+## 0.37.71
 
 **Updating from 0.37.62?** Here is everything since the last release.
 
@@ -50,9 +50,21 @@
   before anything checks whether its species is installed.
 - **Corrected art credits** in the mod's notes: Barry, Cynthia and Steven
   are credited to Bani, and Bill is Crystal's own.
+- **More artists named in START > CREDITS.** The alternate-colour sheets
+  (Brendan in blue and green, Dawn in winter clothes, May in blue and
+  green, and the stadium boy and girl) now list their artists, MOLLY and
+  NolanKrawczak.
 
-New in this version: contest wins now survive a Day-Care stay (the first
-point above).
+New in this version: the credits screen names the artists of the
+alternate-colour sheets (the last point above).
+
+## 0.37.70
+
+The STAR SEAL for your first MASTER win (the first point above).
+
+## 0.37.69
+
+Contest wins survive the Day-Care (the second point above).
 
 ## 0.37.68
 
