@@ -312,5 +312,9 @@ for _,err in ipairs(r.errors or {}) do
   end
 end
 T.eq(unexpected,0,'no unexpected loader/runtime errors')
+-- 0.37.69: the shared Day-Care helper installed its one wrap at load
+local Breeding=require('src.core.gen2.Breeding')
+T.eq(type(Breeding._keepFieldsOriginals),'table','day-care keep-fields helper installed')
+T.eq(Breeding.withdraw~=(Breeding._keepFieldsOriginals or {}).withdraw,true,'Breeding.withdraw is wrapped')
 r.release()
 T.finish('release behavior and Dusk challenge')

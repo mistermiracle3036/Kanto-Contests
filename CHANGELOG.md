@@ -1,8 +1,12 @@
 # Changelog
 
-## 0.37.68
+## 0.37.69
 
 **Updating from 0.37.62?** Here is everything since the last release.
+
+- **Contest wins survive the Day-Care.** On Gold, Silver and Crystal, a
+  POKeMON you leave at the Day-Care comes back with its contest wins, so
+  the ribbons they earn are not lost.
 
 - **Contests follow Emerald's rules more closely.** A move that guards
   against startling, or that leaves its user easier to startle, lasts one
@@ -44,8 +48,13 @@
 - **Corrected art credits** in the mod's notes: Barry, Cynthia and Steven
   are credited to Bani, and Bill is Crystal's own.
 
-New in this version: nothing you can see. Each contest lobby keeps its one
-spectator; two unused entries per lobby are gone from the mod's data.
+New in this version: contest wins now survive a Day-Care stay (the first
+point above).
+
+## 0.37.68
+
+Nothing you can see. Each contest lobby keeps its one spectator; two
+unused entries per lobby are gone from the mod's data.
 
 ## 0.37.67
 

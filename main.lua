@@ -6627,7 +6627,7 @@ local function kcGold(mod, VERSION)
 end
 
 return function(mod)
-  local VERSION = "0.37.68"
+  local VERSION = "0.37.69"
   mod.exports.version = VERSION
   mod.exports.owns = {
     trainers = { "OPP_KC_JUDGE" },
@@ -6701,6 +6701,21 @@ return function(mod)
       module("lib/credits.lua").attach(mod, module("lib/credits_data.lua"))
     end)
     if not ok then mod.log:warn("credits screen: %s", tostring(err)) end
+  end
+
+  -- DAY-CARE KEEPS contestWins (0.37.69). Engine
+  -- v0.4.0 Breeding.withdraw (src/core/gen2/Breeding.lua:864) rebuilds the
+  -- POKeMON from a few fields, so a mon left at the Day-Care came back with
+  -- no contest wins and lost its ribbons' source. lib/daycare_keep_fields.lua
+  -- is a SHARED helper, copied byte for byte from
+  -- exchange/shared -- never edit it here. Several mods carry it and install
+  -- ONE wrap between them; it does nothing outside Gen 2.
+  do
+    local ok, err = pcall(function()
+      assert(load(assert(mod:read("lib/daycare_keep_fields.lua")),
+        "@" .. mod.id .. "/lib/daycare_keep_fields.lua"))().install()
+    end)
+    if not ok then mod.log:warn("day-care fields: %s", tostring(err)) end
   end
 
   -- shared read-only exports, meaningful on both generations
