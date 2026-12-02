@@ -6,6 +6,8 @@
 -- Pokemon (Shadow Pokemon, JQP, Kanto Contests, Ribbons, Snag ...) should carry it; several copies loaded
 -- at once install ONE wrap between them, so carrying it costs nothing when another mod already does.
 --
+-- REVISION 4 (2026-12-02, REQUESTS 1433): Shadow Pokemon's three move-list fields join WITHDRAW_SETS, so the
+--   move the Day-Care taught survives when Shadow's own withdraw wrap sits under this one.
 -- REVISION 3 (2026-12-02, REQUESTS 1433): rev 2 read Breeding from package.loaded, which is empty inside a mod's
 --   sandbox, and crashed on the first withdraw in the real engine. The module install() required is passed in.
 -- REVISION 2 (2026-12-02, REQUESTS 1410 and 1424, outside reviews checked against engine v0.4.8):
@@ -36,6 +38,9 @@ local KeepFields = {}
 -- what the withdrawal itself changes; everything else the deposited Pokemon had stands
 local WITHDRAW_SETS = {
   level = true, experience = true, stats = true, hp = true, maxHp = true, moves = true, status = true,
+  -- Shadow Pokemon's hidden move list follows `moves`: its own withdraw wrap rebuilds these with the move the
+  -- Day-Care taught, and the old copies would undo that (REQUESTS 1433, Shadow, checked in the real engine)
+  shadowRealMoves = true, shadowMovesShown = true, shadowMoveIds = true,
 }
 
 function KeepFields.carry(old, rebuilt)

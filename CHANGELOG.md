@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.37.72
+## 0.37.73
 
 **Updating from 0.37.62?** Here is everything since the last release.
 
@@ -57,9 +57,14 @@
   green, and the stadium boy and girl) now list their artists, MOLLY and
   NolanKrawczak.
 
-New in this version: a POKeMON taken back from the Day-Care keeps its
-training and the abilities and other details other mods gave it (part of
-the second point above).
+New in this version: with Shadow Pokemon installed too, a move a POKeMON
+learns at the Day-Care is no longer lost when you take it back.
+
+## 0.37.72
+
+A POKeMON taken back from the Day-Care keeps its training and the
+abilities and other details other mods gave it (part of the second point
+above).
 
 ## 0.37.71
 
