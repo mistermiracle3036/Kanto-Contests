@@ -5425,6 +5425,18 @@ local function kcGold(mod, VERSION)
   -- core.update is the only per-frame hook a mod gets
   -- (PlatformHooks.lua:11). Always call through, and only ever peek at
   -- state afterwards.
+  --
+  -- 0.37.73: "free to start a scene" is more than
+  -- world:busy(). Another mod's screen pushed on game.stack (a card binder,
+  -- a rank card, the START menu opened on the frame the world went idle)
+  -- leaves busy() false, and so does the step animation. A KCG field, not a
+  -- local: kcGold is at Lua's 200-local cap.
+  KCG.idle = function(world, game)
+    if not world or world:busy() then return false end
+    if game and game.stack and game.stack:top() ~= nil then return false end
+    if world.player and world.player.moving then return false end
+    return true
+  end
   mod.hooks:wrap("core.update", function(next_, game, dt)
     local r = next_(game, dt)
     -- Our own clock. The engine ages its emote only in World:step,
@@ -5444,7 +5456,7 @@ local function kcGold(mod, VERSION)
     end
     if recoveryPending then
       local world = mod.world:overworld()
-      if world and not world:busy() then
+      if KCG.idle(world, game) then
         recoveryPending = false
         world:showText("Contest cancelled.\nYour team is back.", function() leaveStage(world) end)
       end
@@ -5467,7 +5479,7 @@ local function kcGold(mod, VERSION)
         and here.mapId ~= STAGE_DEF.id
       if elsewhere then
         introArmed = false
-      elseif world and not world:busy() then
+      elseif KCG.idle(world, game) then
         introArmed = false
         local ok, err = pcall(runStageIntro, world)
         if not ok then mod.log:warn("kc stage intro: %s", tostring(err)) end
@@ -5543,8 +5555,13 @@ local function kcGold(mod, VERSION)
   -- Failure mode is deliberately mild: if the hook never runs, the raw
   -- record still lands the player in Goldenrod (or the lobby) rather than
   -- stranding them.
-  mod.hooks:wrap("warp.destination", function(next_, warped, mapId, x, y, ctx)
-    local from = ctx and ctx.warp and ctx.warp.destMap
+  -- 0.37.74: the engine calls Runtime.call("warp.destination",
+  -- warped, mapId, x, y, ctx) and Hooks:call hands wrappers only the
+  -- arguments AFTER the vanilla function -- (next_, mapId, x, y, ctx). This
+  -- used to name a `warped` first, shifting every name by one, and read a
+  -- `from` that was always nil and never used. The pass-through below
+  -- forwarded the values in order all along, so nothing a player saw changes.
+  mod.hooks:wrap("warp.destination", function(next_, mapId, x, y, ctx)
     local here = mod.world:current()
     local hereId = here and here.mapId
     if STREET_OF_LOBBY[hereId] then
@@ -5581,7 +5598,7 @@ local function kcGold(mod, VERSION)
       introArmed = false
       return HALL, HALL_ARRIVAL_X, HALL_ARRIVAL_Y
     end
-    return next_(warped, mapId, x, y, ctx)
+    return next_(mapId, x, y, ctx)
   end)
 
   local function visitHall(world)
@@ -6203,7 +6220,7 @@ local function kcGold(mod, VERSION)
     local r=next_(game,dt)
     local world=mod.world:overworld()
     if not (dusk and world and world.map and world.map.id==HALL
-      and dusk.pending(game.save)) or rewardBusy or rewardVisit==HALL or world:busy() then return r end
+      and dusk.pending(game.save)) or rewardBusy or rewardVisit==HALL or not KCG.idle(world,game) then return r end
     local p=world.player
     if not p then return r end
     local function free(x,y)
@@ -6645,7 +6662,7 @@ local function kcGold(mod, VERSION)
 end
 
 return function(mod)
-  local VERSION = "0.37.73"
+  local VERSION = "0.37.74"
   mod.exports.version = VERSION
   mod.exports.owns = {
     trainers = { "OPP_KC_JUDGE" },

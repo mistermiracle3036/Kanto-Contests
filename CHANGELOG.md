@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.37.73
+## 0.37.74
 
 **Updating from 0.37.62?** Here is everything since the last release.
 
@@ -46,7 +46,9 @@
     counts toward ribbons if the quest's line-up fails to load.
   - Fixes for other mods running alongside: their scripts can no longer
     find the controls stuck after a contest, and (on Red) their items keep
-    their POKeMON picker.
+    their POKeMON picker. If another mod has a screen open when you step
+    onto the stage, the contest now waits for it to close before it
+    starts.
 - **Safer with other species mods.** When the game loads, a POKeMON
   brought back from an interrupted contest is always returned to your party
   before anything checks whether its species is installed.
@@ -57,8 +59,14 @@
   green, and the stadium boy and girl) now list their artists, MOLLY and
   NolanKrawczak.
 
-New in this version: with Shadow Pokemon installed too, a move a POKeMON
-learns at the Day-Care is no longer lost when you take it back.
+New in this version: if another mod has a screen open when you step onto
+the contest stage, the contest waits for it to close instead of starting
+underneath it.
+
+## 0.37.73
+
+With Shadow Pokemon installed too, a move a POKeMON learns at the
+Day-Care is no longer lost when you take it back.
 
 ## 0.37.72
 

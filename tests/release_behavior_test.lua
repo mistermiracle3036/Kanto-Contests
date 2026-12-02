@@ -262,6 +262,27 @@ until_(function() return game.save.kcFantinaChallenge.given end,'Fantina approac
 T.eq(game.save.inventory[dusk.item],1,'approach grants one stone')
 for _=1,12 do tick() end
 T.check(not dusk.needed('MASTER'),'later MASTER contests do not force Fantina')
+do -- 0.37.73: the stage intro waits while another screen is on game.stack
+  -- (another mod's card, or a START menu opened on the frame the world went idle)
+  local realWarp,blocker=w.warpToMapId,{blocker=true}
+  w.warpToMapId=function(self,id,x,y,f)
+    local ok=realWarp(self,id,x,y,f)
+    if id=='KC_JOHTO_CONTEST_STAGE' then game.stack:push(blocker) end
+    return ok
+  end
+  enter('KC_JOHTO_CONTEST_HALL')
+  until_(function() return w.map.id=='KC_JOHTO_CONTEST_STAGE' end,'1339: stage reached')
+  w.warpToMapId=realWarp
+  for _=1,30 do tick() end
+  local early=false
+  for _,t in ipairs(textLog) do if tostring(t):find('Welcome, everyone!',1,true) then early=true end end
+  T.check(not early,'stage intro does not start under another screen')
+  for i=#game.stack.items,1,-1 do if game.stack.items[i]==blocker then table.remove(game.stack.items,i) end end
+  until_(function() local top=game.stack:top();return top and top.E end,'1339: judging once the screen closes')
+  local s=game.stack:top()
+  if s and s.onDone then s.onDone(4,{{who=1,total=10}}) end
+  until_(function() return w.map.id=='KC_JOHTO_CONTEST_HALL' end,'1339: back to the lobby')
+end
 do -- with Pokeball Seals loaded: announced on the first MASTER win, once per save
   -- a stand-in Seals entry, exactly what Loader's api.find reads (enabled, not failed, exports)
   r.loader.mods.pokeball_seals={enabled=true,manifest={version='0.6.14'}}
