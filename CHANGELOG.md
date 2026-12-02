@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.37.74
+## 0.37.75
 
 **Updating from 0.37.62?** Here is everything since the last release.
 
@@ -52,6 +52,10 @@
 - **Safer with other species mods.** When the game loads, a POKeMON
   brought back from an interrupted contest is always returned to your party
   before anything checks whether its species is installed.
+- **Saving during a contest is safe.** If you tap SAVE while the judges
+  are scoring, the save keeps your whole team and its mail, so nothing can
+  go missing when you load it. Loading it cancels the contest and gives
+  your team back, as before.
 - **Corrected art credits** in the mod's notes: Barry, Cynthia and Steven
   are credited to Bani, and Bill is Crystal's own.
 - **More artists named in START > CREDITS.** The alternate-colour sheets
@@ -59,9 +63,14 @@
   green, and the stadium boy and girl) now list their artists, MOLLY and
   NolanKrawczak.
 
-New in this version: if another mod has a screen open when you step onto
-the contest stage, the contest waits for it to close instead of starting
-underneath it.
+New in this version: a save made while the judges are scoring keeps your
+whole team and its mail. START > CREDITS is tidier: an artist's props are
+one row whose page lists each mod that uses them.
+
+## 0.37.74
+
+If another mod has a screen open when you step onto the contest stage,
+the contest waits for it to close instead of starting underneath it.
 
 ## 0.37.73
 

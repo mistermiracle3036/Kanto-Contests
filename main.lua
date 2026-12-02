@@ -4060,6 +4060,38 @@ local function kcGold(mod, VERSION)
     hallReturn = nil
   end)
   mod.exports.restoreContestParty = restoreSavedParty
+  -- 0.37.75: a save written while the party is parked must
+  -- never hold the parked party. The phone's hotbar SAVE sends F1, and
+  -- Game2:hotkey writes whenever World:acceptsMenuInput is true -- which it
+  -- is under the judging screen (World:busy ignores game.stack). A parked
+  -- save on disk let other mods' save hooks (the species guardians, slot-
+  -- keyed mail) act on a one-POKeMON party and lose what the stash held.
+  -- So the written save gets the whole team back and is marked interrupted
+  -- -- exactly what loading a parked save already did, so loading it still
+  -- says "Contest cancelled." -- and the live game parks it again on the
+  -- very next update, before anything else runs (KCG.repark below).
+  -- Priority 100: ahead of every guardian (below 0) and every restorer at 0,
+  -- so they all see the whole team.
+  mod.events:on("save.writing", function(ctx)
+    local save = ctx and ctx.save
+    if not (save and save.kcPartyStash) then return end
+    local entrant = save.party and save.party[1]
+    if restoreSavedParty(save) then
+      save.kcContestInterrupted = true
+      KCG.repark = { save = save, entrant = entrant }
+    end
+  end, 100)
+  KCG.reparkNow = function(world)
+    local p = KCG.repark
+    KCG.repark = nil
+    if not (p and world and world.game and world.game.save == p.save) then return end
+    p.save.kcContestInterrupted = nil
+    for i, m in ipairs(p.save.party or {}) do
+      if m == p.entrant then stashParty(world, i); return end
+    end
+    -- the entrant is no longer in the party (another mod's save hook took
+    -- it): leave the whole team out; the contest screen holds its own copy
+  end
   mod.events:on("checkpoint.restored", function(ctx)
     local save = ctx and ctx.game and ctx.game.save
     if restoreSavedParty(save) then save.kcContestInterrupted = true end
@@ -5438,6 +5470,8 @@ local function kcGold(mod, VERSION)
     return true
   end
   mod.hooks:wrap("core.update", function(next_, game, dt)
+    -- park the team again after a save, before the frame runs
+    if KCG.repark then pcall(KCG.reparkNow, mod.world:overworld()) end
     local r = next_(game, dt)
     -- Our own clock. The engine ages its emote only in World:step,
     -- which does not run while dialogue is up -- which is exactly when
@@ -6662,7 +6696,7 @@ local function kcGold(mod, VERSION)
 end
 
 return function(mod)
-  local VERSION = "0.37.74"
+  local VERSION = "0.37.75"
   mod.exports.version = VERSION
   mod.exports.owns = {
     trainers = { "OPP_KC_JUDGE" },

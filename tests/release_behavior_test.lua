@@ -283,6 +283,33 @@ do -- 0.37.73: the stage intro waits while another screen is on game.stack
   if s and s.onDone then s.onDone(4,{{who=1,total=10}}) end
   until_(function() return w.map.id=='KC_JOHTO_CONTEST_HALL' end,'1339: back to the lobby')
 end
+do -- 0.37.75: a save written under the judging screen (the phone's hotbar SAVE = F1,
+  -- Game2:hotkey -> writeSave, allowed while World:busy is false) never holds the parked party
+  enter('KC_JOHTO_CONTEST_HALL')
+  until_(function() local top=game.stack:top();return top and top.E end,'1354: judging')
+  T.check(game.save.kcPartyStash~=nil and #game.save.party==1,'1354: party is parked under judging')
+  local entrant=game.save.party[1]
+  -- Game2:writeSave: emit save.writing on the live save, then serialize it
+  Runtime.emit('save.writing',{save=game.save,meta={}})
+  local written=Serializer.decode(Serializer.encode(game.save))
+  T.eq(#written.party,6,'1354: the written save holds the whole team')
+  T.check(not written.kcPartyStash,'1354: the written save holds no parked party')
+  T.eq(written.party[3].nickname,'MON3','1354: the entrant is back in its own slot')
+  T.eq(written.mail.party[3].message,'MY LETTER','1354: the written save keeps the mail in its slot')
+  T.check(written.kcContestInterrupted,'1354: the written save cancels the contest on load')
+  tick()
+  T.check(game.save.kcPartyStash~=nil and #game.save.party==1 and game.save.party[1]==entrant,
+    '1354: the live contest parks the team again on the next update')
+  T.check(not game.save.kcContestInterrupted,'1354: the live contest is not cancelled')
+  local s=game.stack:top()
+  T.check(s and s.E,'1354: the judging screen is still up')
+  if s and s.onDone then s.onDone(4,{{who=1,total=10}}) end
+  until_(function() return w.map.id=='KC_JOHTO_CONTEST_HALL' end,'1354: back to the lobby')
+  T.eq(#game.save.party,6,'1354: whole team back after the contest')
+  T.eq(game.save.mail.party[3].message,'MY LETTER','1354: mail back after the contest')
+  Runtime.emit('save.loading',{raw=written})
+  T.eq(#written.party,6,'1354: loading that save keeps the whole team')
+end
 do -- with Pokeball Seals loaded: announced on the first MASTER win, once per save
   -- a stand-in Seals entry, exactly what Loader's api.find reads (enabled, not failed, exports)
   r.loader.mods.pokeball_seals={enabled=true,manifest={version='0.6.14'}}
