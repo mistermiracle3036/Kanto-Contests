@@ -39,6 +39,8 @@ if a.cache:
         run([a.lua,mod/'tests'/name,mod,a.cache.resolve(),a.game,*extra],retry=True)
     # 0.37.65: restores before the species protector.
     run([a.lua,mod/'tests'/'restore_order_test.lua',mod.parent,a.cache.resolve()],retry=True)
+    # 0.37.72: the shared Day-Care helper through the real engine withdraw.
+    run([a.lua,mod/'tests'/'daycare_keep_test.lua',mod,a.cache.resolve()],retry=True)
 else:
     print('ROM-backed integration tests not run: pass --cache for imported game data.')
 print('Requested release checks passed.')

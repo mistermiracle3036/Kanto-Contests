@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.37.71
+## 0.37.72
 
 **Updating from 0.37.62?** Here is everything since the last release.
 
@@ -10,7 +10,9 @@
   you add it later, the seal is waiting in your SEAL CASE.
 - **Contest wins survive the Day-Care.** On Gold, Silver and Crystal, a
   POKeMON you leave at the Day-Care comes back with its contest wins, so
-  the ribbons they earn are not lost.
+  the ribbons they earn are not lost. It also keeps its training (stat
+  experience, so its stats stay as high as they were) and anything other
+  mods gave it, such as its ability, even when several mods are installed.
 - **Contests follow Emerald's rules more closely.** A move that guards
   against startling, or that leaves its user easier to startle, lasts one
   round instead of the whole contest. A POKeMON too nervous to move no
@@ -55,8 +57,14 @@
   green, and the stadium boy and girl) now list their artists, MOLLY and
   NolanKrawczak.
 
-New in this version: the credits screen names the artists of the
-alternate-colour sheets (the last point above).
+New in this version: a POKeMON taken back from the Day-Care keeps its
+training and the abilities and other details other mods gave it (part of
+the second point above).
+
+## 0.37.71
+
+The credits screen names the artists of the alternate-colour sheets (the
+last point above).
 
 ## 0.37.70
 

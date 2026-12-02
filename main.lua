@@ -6645,7 +6645,7 @@ local function kcGold(mod, VERSION)
 end
 
 return function(mod)
-  local VERSION = "0.37.71"
+  local VERSION = "0.37.72"
   mod.exports.version = VERSION
   mod.exports.owns = {
     trainers = { "OPP_KC_JUDGE" },
@@ -6727,7 +6727,11 @@ return function(mod)
   -- no contest wins and lost its ribbons' source. lib/daycare_keep_fields.lua
   -- is a SHARED helper, copied byte for byte from
   -- exchange/shared -- never edit it here. Several mods carry it and install
-  -- ONE wrap between them; it does nothing outside Gen 2.
+  -- ONE wrap between them. 0.37.72: rev 3 -- trained stat
+  -- exp and any other field the deposited mon had now survive, and a later
+  -- copy never drops another mod's wrap. Called on every generation: on
+  -- Gen 1 it may wrap the Gen 2 Breeding module, which the Gen 1 Day-Care
+  -- (src/pokemon/Pokemon.lua) never calls, so nothing changes there.
   do
     local ok, err = pcall(function()
       assert(load(assert(mod:read("lib/daycare_keep_fields.lua")),

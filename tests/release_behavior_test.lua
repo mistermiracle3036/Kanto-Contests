@@ -347,9 +347,24 @@ for _,err in ipairs(r.errors or {}) do
   end
 end
 T.eq(unexpected,0,'no unexpected loader/runtime errors')
--- 0.37.69: the shared Day-Care helper installed its one wrap at load
+-- 0.37.69: the shared Day-Care helper installed its one wrap at load.
+-- 0.37.72 (helper rev 3): and a withdrawal through the wrap the LOADED mod installed
+-- works -- rev 2 passed a plain-Lua test and crashed here, inside the mod's sandbox.
 local Breeding=require('src.core.gen2.Breeding')
-T.eq(type(Breeding._keepFieldsOriginals),'table','day-care keep-fields helper installed')
-T.eq(Breeding.withdraw~=(Breeding._keepFieldsOriginals or {}).withdraw,true,'Breeding.withdraw is wrapped')
+local st=Breeding._keepFieldsState
+T.eq(type(st),'table','day-care keep-fields helper installed')
+T.eq(Breeding.withdraw,st and st.wrap,'Breeding.withdraw is the helper wrap')
+do
+  local a=Mon.new(data,'MARILL',20,{nickname='DC'})
+  a.statExp={hp=9000,attack=9000,defense=9000,speed=9000,special=9000}
+  a.contestWins={TOUGH=1}
+  local dsave={party={a,Mon.new(data,'PIDGEY',20)},boxes={},inventory={},player={money=5000},flags={}}
+  T.check(Breeding.deposit(data,dsave,'lady',1),'loaded-mod Day-Care deposit')
+  local okW,r1,r2=pcall(Breeding.withdraw,data,dsave,'lady')
+  T.check(okW and r1==true,'loaded-mod Day-Care withdraw does not crash: '..tostring(okW and '' or r1))
+  local mon=okW and r1==true and r2 or nil
+  T.eq(type(mon)=='table' and mon.contestWins and mon.contestWins.TOUGH,1,'loaded-mod withdraw keeps contest wins')
+  T.eq(type(mon)=='table' and mon.statExp and mon.statExp.attack,9000,'loaded-mod withdraw keeps stat exp')
+end
 r.release()
 T.finish('release behavior and Dusk challenge')
