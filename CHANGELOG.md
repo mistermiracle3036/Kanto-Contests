@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.37.76
+## 0.37.77
 
 **Updating from 0.37.62?** Here is everything since the last release.
 
@@ -63,7 +63,14 @@
   green, and the stadium boy and girl) now list their artists, MOLLY and
   NolanKrawczak.
 
-New in this version: saving from START on the contest stage no longer
+New in this version: with Shadow Pokemon installed, a Shadow POKeMON
+left at the Day-Care keeps its hidden moves, even if Shadow Pokemon was
+switched off while it was there, and a move it learned there shows up
+straight away.
+
+## 0.37.76
+
+Saving from START on the contest stage no longer
 cancels the contest you are in. And if a save is loaded mid-contest and
 you leave the stage before the "Contest cancelled" message appears (for
 example with a warp from another mod), the message no longer follows you

@@ -6,6 +6,13 @@
 -- Pokemon (Shadow Pokemon, JQP, Kanto Contests, Ribbons, Snag ...) should carry it; several copies loaded
 -- at once install ONE wrap between them, so carrying it costs nothing when another mod already does.
 --
+-- REVISION 5 (2026-12-08, REQUESTS 2343; findings 1 and 4 of REQUESTS 2241, reproduced and the rule tested by
+--   ChatGPT order 99 with the real Shadow code): Shadow's five move fields are one GROUP, decided once. When the
+--   rebuilt Pokemon has table-valued shadowRealMoves AND shadowMoveIds (Shadow's own withdraw wrap ran under
+--   this one), the rebuilt five stand together; otherwise (Shadow not loaded during the withdrawal) the
+--   deposited five are carried, so a Shadow Pokemon no longer loses its hidden moves when it is purified later.
+--   Rev 4 always kept the rebuilt values, which were nil when Shadow was off, and left shadowMoves out, so the
+--   public list lagged the move the Day-Care taught until a reload.
 -- REVISION 4 (2026-12-02, REQUESTS 1433): Shadow Pokemon's three move-list fields join WITHDRAW_SETS, so the
 --   move the Day-Care taught survives when Shadow's own withdraw wrap sits under this one.
 -- REVISION 3 (2026-12-02, REQUESTS 1433): rev 2 read Breeding from package.loaded, which is empty inside a mod's
@@ -38,16 +45,23 @@ local KeepFields = {}
 -- what the withdrawal itself changes; everything else the deposited Pokemon had stands
 local WITHDRAW_SETS = {
   level = true, experience = true, stats = true, hp = true, maxHp = true, moves = true, status = true,
-  -- Shadow Pokemon's hidden move list follows `moves`: its own withdraw wrap rebuilds these with the move the
-  -- Day-Care taught, and the old copies would undo that (REQUESTS 1433, Shadow, checked in the real engine)
-  shadowRealMoves = true, shadowMovesShown = true, shadowMoveIds = true,
+}
+
+-- Shadow Pokemon's move lists follow `moves` as ONE group (rev 5): kept from the rebuilt Pokemon only when
+-- Shadow's own withdraw wrap rebuilt them (with the move the Day-Care taught), else carried from the deposit
+local SHADOW_GROUP = {
+  shadowRealMoves = true, shadowMovesShown = true, shadowMoveIds = true, shadowMoves = true,
+  shadowPurifiedMoves = true,
 }
 
 function KeepFields.carry(old, rebuilt)
   if type(old) ~= "table" or type(rebuilt) ~= "table" then return 0 end
+  -- decided before the loop, so the result does not depend on pairs() order
+  local shadowRebuilt = type(rebuilt.shadowRealMoves) == "table" and type(rebuilt.shadowMoveIds) == "table"
   local n = 0
   for k, v in pairs(old) do
-    if not WITHDRAW_SETS[k] and rebuilt[k] ~= v then
+    local keep = WITHDRAW_SETS[k] or (shadowRebuilt and SHADOW_GROUP[k])
+    if not keep and rebuilt[k] ~= v then
       rebuilt[k] = v
       n = n + 1
     end
