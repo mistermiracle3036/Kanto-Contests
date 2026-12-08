@@ -571,6 +571,9 @@ if companions then
     else
       until_(function() return w.map.id==halls[4][1] end,label..' closing')
     end
+    -- 0.37.78 (2241 finding 5): a quest-owned closing shows the STAR page
+    -- once control returns; run the frames that hand control back
+    if closing then for _=1,120 do tick() end end
     local announcements=0
     for _,line in ipairs(textLog) do
       if line:find('STAR SEAL!',1,true) then announcements=announcements+1 end
@@ -584,6 +587,7 @@ if companions then
     local recorded=closing~='exhibit'
     T.eq(game.save.kcLastContest.recorded,recorded,'quest record flag')
     T.eq(earned,recorded and 'STAR' or nil,'quest first win grant')
+    T.eq(first,recorded and 1 or 0,'quest closing STAR page once control returns')
     assert(game:writeSave())
     local saved=assert(Save.load(nil,data))
     T.eq((saved.sealGrants or {})['kanto_contests:master_win'],earned,'quest grant after reload')

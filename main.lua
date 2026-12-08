@@ -5530,6 +5530,15 @@ local function kcGold(mod, VERSION)
         if not ok then mod.log:warn("kc stage intro: %s", tostring(err)) end
       end
     end
+    -- the STAR SEAL page a quest-owned closing skipped (0.37.78): once,
+    -- when the player is free again
+    if KCG.starPage then
+      local world = mod.world:overworld()
+      if KCG.idle(world, game) then
+        KCG.starPage = nil
+        world:showText("You got the\nSTAR SEAL!")
+      end
+    end
     return r
   end)
 
@@ -5850,6 +5859,16 @@ local function kcGold(mod, VERSION)
           if where == "lobby" then backToLobby() end
         end
         local ok = pcall(mod.events.emit, mod.events, "mod.kanto_contests.result", payload)
+        -- 0.37.78 (REQUESTS 2241 finding 5; Desk 2026-12-08, developer:
+        -- "Show it when control returns (owner's pick)"). When a quest owns
+        -- the closing, our closing box never runs, so the first MASTER win's
+        -- STAR SEAL page would be lost. Queue it; core.update shows it once,
+        -- when KCG.idle is true again. Same Seals-loaded gate as below.
+        local questCloses = (ok and payload.hold)
+          or (plan and (plan.closing == "stage" or plan.closing == "lobby"))
+        if questCloses and sealNew and mod.find and mod.find("pokeball_seals") then
+          KCG.starPage = true
+        end
         if ok and payload.hold then return end
         -- nobody held: the plan's closing, else this mod's own
         local closing = plan and plan.closing
@@ -6707,7 +6726,7 @@ local function kcGold(mod, VERSION)
 end
 
 return function(mod)
-  local VERSION = "0.37.77"
+  local VERSION = "0.37.78"
   mod.exports.version = VERSION
   mod.exports.owns = {
     trainers = { "OPP_KC_JUDGE" },

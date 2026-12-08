@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.37.77
+## 0.37.78
 
 **Updating from 0.37.62?** Here is everything since the last release.
 
@@ -63,7 +63,14 @@
   green, and the stadium boy and girl) now list their artists, MOLLY and
   NolanKrawczak.
 
-New in this version: with Shadow Pokemon installed, a Shadow POKeMON
+New in this version: if your first MASTER win comes in a contest that a
+quest from another mod runs, you now see "You got the STAR SEAL!" once
+the quest's scene is over and you can move again. Before, that message
+was skipped. You need Pokeball Seals installed to see it.
+
+## 0.37.77
+
+With Shadow Pokemon installed, a Shadow POKeMON
 left at the Day-Care keeps its hidden moves, even if Shadow Pokemon was
 switched off while it was there, and a move it learned there shows up
 straight away.
