@@ -18,7 +18,7 @@ GameVersion.current = "gold"
 -- mod's game_version range can satisfy -- an unsatisfied range is a SKIP,
 -- and a skipped mod reads exactly like a missing one. Same line as
 -- tests/release_behavior_test.lua and tests/gen_gate_test.lua.
-require("src.core.Version").engine = "0.2.24"
+require("src.core.Version").engine = "0.4.9"
 
 -- The mod directory, so this can also run against a copy of the tree: the
 -- harness's Windows directory probe renames a folder to itself and is denied
@@ -46,10 +46,13 @@ T.eq(run.mod and run.mod.state, "loaded", "mod loaded on gen 2")
 -- The menu the engine would hand the hook chain: StartMenu.lua builds a list
 -- and passes it through ui.start_menu.items, keeping whatever comes back.
 local Runtime = require("src.mods.Runtime")
+local key
+local game = { save = {}, input = { wasPressed = function(_, k) return key == k end },
+  stack = setmetatable({states={}}, {__index=require("src.core.StateStack")}) }
 local function startMenuRows()
   local items = { { id = "pokemon", label = "POKeMON" }, { id = "exit", label = "EXIT" } }
   return Runtime.call("ui.start_menu.items", function(_, list) return list end,
-    { save = {}, stack = { top = function() return nil end } }, items)
+    game, items)
 end
 
 local rows = startMenuRows()
@@ -79,6 +82,42 @@ end
 T.eq(#missing, 0, "every artist in lib/credits_data.lua is on the row"
   .. (#missing > 0 and (" -- missing " .. table.concat(missing, ", ")) or ""))
 T.check(seen["Bani"] and seen["Blaklyte"], "a couple of known names are really there")
+
+-- THIRD_PARTY_NOTICES.md names the walker variants and their artists.
+-- Open each artist's actual character details before any second provider merges.
+local expected = {
+  ["Brendan Blue"]="MOLLY", ["Brendan Green"]="MOLLY", ["Dawn Winter"]="MOLLY",
+  ["Stadium Boy"]="MOLLY", ["Stadium Girl"]="MOLLY",
+  ["May Blue"]="NolanKrawczak", ["May Green"]="NolanKrawczak",
+}
+row.onSelect()
+local screen = assert(game.stack:top(), "CREDITS did not open")
+local function press(button)
+  key = button
+  screen:update(0)
+end
+for _ = 1, #row.creditsEntries do
+  local last
+  for _ = 1, 128 do
+    press("a")
+    local detail = assert(screen.detail, "missing work detail")
+    local work = detail.row
+    if work == last then press("b"); break end
+    last = work
+    local c = detail.character
+    if c and expected[c.name] then
+      T.eq(detail.artist, expected[c.name], c.name .. " artist page")
+      T.eq(c.walkBy, expected[c.name], c.name .. " walker credit")
+      T.same(detail.used, {"CONTESTS"}, c.name .. " usage on detail")
+      expected[c.name] = nil
+    end
+    press("b")
+    press("down")
+  end
+  press("right")
+end
+for name in pairs(expected) do T.check(false, "missing variant detail: " .. name) end
+press("b")
 
 -- A SECOND mod embedding the same library: one row still, and its artists
 -- merge in beside ours. This is the whole point of the election, and it

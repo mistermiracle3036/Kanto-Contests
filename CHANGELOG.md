@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.37.75
+## 0.37.76
 
 **Updating from 0.37.62?** Here is everything since the last release.
 
@@ -63,9 +63,17 @@
   green, and the stadium boy and girl) now list their artists, MOLLY and
   NolanKrawczak.
 
-New in this version: a save made while the judges are scoring keeps your
-whole team and its mail. START > CREDITS is tidier: an artist's props are
-one row whose page lists each mod that uses them.
+New in this version: saving from START on the contest stage no longer
+cancels the contest you are in. And if a save is loaded mid-contest and
+you leave the stage before the "Contest cancelled" message appears (for
+example with a warp from another mod), the message no longer follows you
+and pulls you back to the contest lobby.
+
+## 0.37.75
+
+A save made while the judges are scoring keeps your whole team and its
+mail. START > CREDITS is tidier: an artist's props are one row whose page
+lists each mod that uses them.
 
 ## 0.37.74
 

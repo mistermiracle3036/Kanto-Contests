@@ -1,4 +1,4 @@
--- From engine/: luajit <this> <mod dir> <Crystal generated-data>
+-- From engine/: luajit <this> <mod dir> <Crystal generated-data> [modern]
 -- A Day-Care withdrawal through the REAL engine Breeding.deposit/withdraw (v0.4.8) with this mod's copy of the
 -- shared helper lib/daycare_keep_fields.lua (1433). Fails on rev 1 (64e264f2):
 -- stat exp and a hidden ability came back fresh, and a second copy dropped a wrap installed between them.
@@ -26,7 +26,7 @@ local function newSave()
   local a=Mon.new(data,'MARILL',20,{nickname='STAR'})
   local b=Mon.new(data,'PIDGEY',20,{nickname='PAL'})
   a.statExp={hp=20000,attack=20000,defense=20000,speed=20000,special=20000}
-  a.ability='HIDDEN_SLOT'
+  a.abilitySlot='H'
   a.contestWins={COOL=2}
   a.contestRanks={COOL={NORMAL=true,SUPER=true}}
   a.status='PSN'
@@ -44,12 +44,12 @@ end
 -- (1) one copy; a Modern-Battles-like Mon.new stamps a fresh ordinary ability on the rebuild
 reset()
 local newMon=Mon.new
-Mon.new=function(...) local m=newMon(...); if m then m.ability='ORDINARY_SLOT' end; return m end
+Mon.new=function(...) local m=newMon(...); if m then m.abilitySlot=1 end; return m end
 assert(copy().install())
 local mon,plain=cycle('one copy')
 Mon.new=newMon
 T.eq(mon.statExp and mon.statExp.attack,20000,'trained stat exp survives the withdrawal')
-T.eq(mon.ability,'HIDDEN_SLOT','the deposited ability survives a fresh roll')
+T.eq(mon.abilitySlot,'H','the deposited ability survives a fresh roll')
 T.check(type(mon.stats)=='table' and mon.stats.attack>plain.attack,'stats are recomputed with the kept stat exp')
 T.eq(mon.hp,mon.maxHp,'HP is full')
 T.eq(mon.status,nil,'status is healed')
@@ -67,4 +67,29 @@ cycle('three layers')
 T.eq(between,1,'a second copy keeps the wrap installed between the two copies')
 
 reset()
+if arg[3]=='modern' then
+  local root=assert(modDir:match('^(.*)/[^/]+$'))
+  require('src.core.Version').engine='0.4.9'
+  data.type_chart=assert(loadfile(cache..'/type_chart.lua'))()
+  data.audio=assert(loadfile(cache..'/audio.lua'))()
+  local r=T.sdk.loadMods({'Modern-Battles'},{generation=2,root=root,data=data})
+  assert(r.mods.modern_battles and r.mods.modern_battles.state=='loaded')
+  local abilityOf=assert(r.loader.exports.modern_battles.abilityOf)
+  assert(copy().install())
+  local save,lead=newSave()
+  assert(abilityOf(lead)=='SAP_SIPPER')
+  assert(Breeding.deposit(data,save,'man',1))
+  local Save=require('src.core.gen2.Save')
+  save.player.name='KRIS'
+  assert(Save.save(save))
+  save=assert(Save.load('crystal',data))
+  local ok,back=Breeding.withdraw(data,save,'man')
+  assert(ok and back==save.party[2])
+  T.eq(abilityOf(back),'SAP_SIPPER','Modern Battles resolves the withdrawn hidden slot')
+  assert(Save.save(save))
+  save=assert(Save.load('crystal',data))
+  T.eq(save.party[2].abilitySlot,'H','hidden slot persists after withdrawal')
+  T.eq(abilityOf(save.party[2]),'SAP_SIPPER','Modern Battles resolves the reloaded hidden slot')
+  r.release()
+end
 T.finish('Day-Care keeps fields (real engine)')

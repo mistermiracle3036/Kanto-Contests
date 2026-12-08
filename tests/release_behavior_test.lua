@@ -1,6 +1,6 @@
 package.path='./?.lua;./?/init.lua;'..package.path
 local T=require('tests.modkit')
-require('src.core.Version').engine='0.2.24'
+require('src.core.Version').engine='0.4.9'
 require('src.core.GameVersion').current=arg[3] or 'crystal'
 local modDir=assert(arg[1]):gsub('\\','/')
 local root,folder=modDir:match('^(.*)/([^/]+)$')
@@ -14,7 +14,7 @@ data.gen2Tilesets=assert(loadfile(cache..'/tilesets.lua'))()
 data.gen2Maps=assert(loadfile(cache..'/maps.lua'))()
 -- engine v0.4.8 ItemEffects.useOnMon reads ROM text for an egg (_ItemCantUseOnEggText);
 -- the fixture's text table lacks it, so fill in the cache's own lines as the game has them
-data.text=data.text or {}
+data.text=require('tests.fixture_data.gen2_rom_text_s7_c').text(data.text,arg[3] or 'crystal')
 for k,v in pairs(assert(loadfile(cache..'/rom_text.lua'))()) do if data.text[k]==nil then data.text[k]=v end end
 data.gen2Scripts=assert(loadfile(cache..'/scripts.lua'))()
 data.audio=assert(loadfile(cache..'/audio.lua'))()
@@ -22,6 +22,7 @@ data.type_chart=assert(loadfile(cache..'/type_chart.lua'))()
 data.gen2Pokedex=assert(loadfile(cache..'/pokedex.lua'))()
 data.gen2Icons=assert(loadfile(cache..'/icons.lua'))()
 data.gen2Palettes=assert(loadfile(cache..'/palettes.lua'))()
+require('src.core.gen2.EngineFlags').bind(assert(loadfile(cache..'/constants.lua'))().engineFlagOrder)
 local SaveData=require('src.core.SaveData')
 local originalOptions=SaveData.loadOptions
 if arg[4]=='off' then
@@ -31,7 +32,14 @@ if arg[4]=='off' then
     return o
   end
 end
-local r=T.sdk.loadMods({folder},{generation=2,root=root,data=data})
+-- Fourth argument 'providers' exercises Gold Dev Kit WARP and Pokeball Seals from sibling folders.
+local companions=arg[4]=='providers'
+local mods={folder}
+if companions then
+  mods[#mods+1]='Gold-Dev-Kit'
+  mods[#mods+1]='Pokeball-Seals'
+end
+local r=T.sdk.loadMods(mods,{generation=2,root=root,data=data})
 SaveData.loadOptions=originalOptions
 for id,m in pairs(r.mods) do print(id,m.state); T.eq(m.state,'loaded',id..' loads') end
 for _,err in ipairs(r.errors or {}) do print('ERROR',type(err)=='table' and (err.message or err.code or tostring(err)) or err) end
@@ -45,6 +53,15 @@ local game={data=r.data,save={party={},boxes={},inventory={},player={badges={},m
 function game.stack:push(x) self.items[#self.items+1]=x end
 function game.stack:pop() return table.remove(self.items) end
 function game.stack:top() return self.items[#self.items] end
+-- Save.save and Save.load share the engine test stub's in-memory slot.
+love=require('tests.love_stub')
+local Save=require('src.core.gen2.Save')
+setmetatable(game,{__index=require('src.core.Game2')})
+game.mods=r.loader
+game._syncOff=true
+game:adoptSave(game.save)
+function game.stack:clear() self.items={} end
+function game:applyOptions() end
 local w={game=game,npcs={},player={cellX=4,cellY=7},maps=data.gen2Maps,sprites={}}
 local dialoguePages=0
 function w:busy() return false end
@@ -72,6 +89,15 @@ end
 w.addRuntimeObject=require('src.world.gen2.World').addRuntimeObject
 w.removeRuntimeObject=require('src.world.gen2.World').removeRuntimeObject
 function w:cancelMapNameSign() end
+function w.player:stopForEvent() end
+function w:restoreBlocks() end
+function w:restoreObjectSpawns() end
+function game:startWorld()
+  self.world=w
+  local pos=self.save.position
+  w.pendingText=nil
+  w:warpToMapId(pos.map,pos.x,pos.y,pos.facing)
+end
 game.world=w
 r.loader.game=game
 require('src.mods.Runtime').emit('game.ready',{game=game})
@@ -102,6 +128,24 @@ function w:warpToMapId(id,x,y,facing)
   Runtime.emit('map.entered',{mapId=id})
   return true
 end
+local pressed
+game.input={
+  wasPressed=function(_,key) return key==pressed end,
+  isDown=function(_,key) return key==pressed end,
+}
+w.acceptsMenuInput=require('src.world.gen2.World').acceptsMenuInput
+local function chooseStart(id,waitFrame)
+  game:openStartMenu()
+  local menu=game.stack:top()
+  if waitFrame then Runtime.call('core.update',function() end,game,1/60) end
+  for i,item in ipairs(menu.items) do
+    if item.value==id or item.label==id then
+      menu:choose(item.value,i)
+      return
+    end
+  end
+  error('missing START row '..id)
+end
 local selectedCategory=1
 function w:openScriptMenu(header,style,done) self.categoryMenu=header; done(selectedCategory) end
 local selectedSlot=1
@@ -114,9 +158,16 @@ function w:showPokePic() end
 function w:playCry() end
 function w:playMapMusic() end
 function w:pushBattleTransition(a,b,done) done(); return true end
+local onIdleFrame
 local function tick()
   if w.pendingText then local done=w.pendingText; w.pendingText=nil; done() end
-  Runtime.call('core.update',function() end,game,1/60)
+  Runtime.call('core.update',function()
+    if onIdleFrame and w:acceptsMenuInput() and not game.stack:top() then
+      local action=onIdleFrame
+      onIdleFrame=nil
+      action()
+    end
+  end,game,1/60)
 end
 local function until_(pred,label)
   for i=1,2500 do if pred() then return true end; tick() end
@@ -163,14 +214,16 @@ local function freshParty()
   for i=1,6 do party[i]=Mon.new(data,'MARILL',30,{moves={'TACKLE','WATER_GUN'},nickname='MON'..i}) end
   party[3].contest={cool=100};party[3].kcSheen=100
   game.save.party=party;game.save.kcPartyStash=nil;game.save.kcPartySlot=nil
-  game.save.mail={party={[3]={message='MY LETTER'}}}
+  party[3].item='FLOWER_MAIL'
+  game.save.mail={party={[3]={type='FLOWER_MAIL',message='MY LETTER',author='KRIS',
+    authorId=4321,species='MARILL'}}}
   return party
 end
 local function enter(hall,category,slot)
   selectedSlot,selectedCategory=slot or 3,category or 1
   game.stack.items={};w.pendingText=nil;textLog={}
   w:warpToMapId(hall,4,7,'up')
-  if hall=='KC_BLACKTHORN_CONTEST_HALL' and dusk.needed('MASTER') then
+  if hall=='KC_BLACKTHORN_CONTEST_HALL' and dusk.needed('MASTER') and not game.save.kcCastPlan then
     local found=false
     for _,npc in ipairs(w.npcs) do
       if npc.def.kcFantina then found=npc.def.sprite=='SPRITE_KC_FANTINA' end
@@ -248,7 +301,7 @@ for _,h in ipairs(halls) do
   local grant=game.save.sealGrants and game.save.sealGrants['kanto_contests:master_win']
   if h[3]=='MASTER' then
     T.eq(grant,'STAR','first MASTER win writes the STAR SEAL grant, Seals or not')
-    T.eq(sealPages,0,'without Pokeball Seals the seal is not announced')
+    T.eq(sealPages,companions and 1 or 0,'first MASTER closing respects Seals availability')
   else
     T.eq(grant,nil,h[3]..' win grants no seal')
     T.eq(sealPages,0,h[3]..' win does not announce a seal')
@@ -264,10 +317,12 @@ for _=1,12 do tick() end
 T.check(not dusk.needed('MASTER'),'later MASTER contests do not force Fantina')
 do -- 0.37.73: the stage intro waits while another screen is on game.stack
   -- (another mod's card, or a START menu opened on the frame the world went idle)
-  local realWarp,blocker=w.warpToMapId,{blocker=true}
+  local realWarp=w.warpToMapId
   w.warpToMapId=function(self,id,x,y,f)
     local ok=realWarp(self,id,x,y,f)
-    if id=='KC_JOHTO_CONTEST_STAGE' then game.stack:push(blocker) end
+    if id=='KC_JOHTO_CONTEST_STAGE' then
+      onIdleFrame=function() chooseStart('save') end
+    end
     return ok
   end
   enter('KC_JOHTO_CONTEST_HALL')
@@ -277,7 +332,24 @@ do -- 0.37.73: the stage intro waits while another screen is on game.stack
   local early=false
   for _,t in ipairs(textLog) do if tostring(t):find('Welcome, everyone!',1,true) then early=true end end
   T.check(not early,'stage intro does not start under another screen')
-  for i=#game.stack.items,1,-1 do if game.stack.items[i]==blocker then table.remove(game.stack.items,i) end end
+  local menu=game.stack:top()
+  assert(menu.screenId=='Gen2SaveMenu','START must open the engine save menu')
+  pressed='a'
+  for _=1,1800 do
+    if game.stack:top()~=menu then break end
+    Runtime.call('core.update',function()
+      require('src.core.StateStack').update(game.stack,1/60)
+    end,game,1/60)
+  end
+  pressed=nil
+  assert(menu.saved and game.stack:top()~=menu,'START save completed')
+  local disk=assert(Save.load(nil,data))
+  T.check(disk.kcContestInterrupted and #disk.party==6,'START slot can recover all six')
+  T.check(not game.save.kcContestInterrupted and game.save.kcPartyStash,
+    'live party reparked after START save')
+  for _,line in ipairs(textLog) do
+    assert(not line:find('Contest cancelled',1,true),'START save cancelled the live contest')
+  end
   until_(function() local top=game.stack:top();return top and top.E end,'1339: judging once the screen closes')
   local s=game.stack:top()
   if s and s.onDone then s.onDone(4,{{who=1,total=10}}) end
@@ -289,13 +361,14 @@ do -- 0.37.75: a save written under the judging screen (the phone's hotbar SAVE 
   until_(function() local top=game.stack:top();return top and top.E end,'1354: judging')
   T.check(game.save.kcPartyStash~=nil and #game.save.party==1,'1354: party is parked under judging')
   local entrant=game.save.party[1]
-  -- Game2:writeSave: emit save.writing on the live save, then serialize it
-  Runtime.emit('save.writing',{save=game.save,meta={}})
-  local written=Serializer.decode(Serializer.encode(game.save))
+  assert(game:hotkey('f1'))
+  local written,_,err,report=Save.load(nil,data)
+  assert(written,err)
+  T.eq(#report.lostMail,0,'F1 slot passed engine mail validation')
   T.eq(#written.party,6,'1354: the written save holds the whole team')
   T.check(not written.kcPartyStash,'1354: the written save holds no parked party')
   T.eq(written.party[3].nickname,'MON3','1354: the entrant is back in its own slot')
-  T.eq(written.mail.party[3].message,'MY LETTER','1354: the written save keeps the mail in its slot')
+  T.eq(written.mail.party[3] and written.mail.party[3].message,'MY LETTER','1354: the written save keeps the mail in its slot')
   T.check(written.kcContestInterrupted,'1354: the written save cancels the contest on load')
   tick()
   T.check(game.save.kcPartyStash~=nil and #game.save.party==1 and game.save.party[1]==entrant,
@@ -303,32 +376,57 @@ do -- 0.37.75: a save written under the judging screen (the phone's hotbar SAVE 
   T.check(not game.save.kcContestInterrupted,'1354: the live contest is not cancelled')
   local s=game.stack:top()
   T.check(s and s.E,'1354: the judging screen is still up')
-  if s and s.onDone then s.onDone(4,{{who=1,total=10}}) end
-  until_(function() return w.map.id=='KC_JOHTO_CONTEST_HALL' end,'1354: back to the lobby')
-  T.eq(#game.save.party,6,'1354: whole team back after the contest')
-  T.eq(game.save.mail.party[3].message,'MY LETTER','1354: mail back after the contest')
-  Runtime.emit('save.loading',{raw=written})
-  T.eq(#written.party,6,'1354: loading that save keeps the whole team')
-end
-do -- with Pokeball Seals loaded: announced on the first MASTER win, once per save
-  -- a stand-in Seals entry, exactly what Loader's api.find reads (enabled, not failed, exports)
-  r.loader.mods.pokeball_seals={enabled=true,manifest={version='0.6.14'}}
-  r.loader.exports.pokeball_seals={}
-  game.save.sealGrants['kanto_contests:master_win']=nil   -- as a fresh save's first MASTER win
-  local function masterWin(label)
-    enter('KC_BLACKTHORN_CONTEST_HALL')
-    until_(function() local top=game.stack:top();return top and top.E end,label..' judging')
-    game.stack:top().onDone(1,{{who=1,total=200},{who=2,total=100},{who=3,total=80},{who=4,total=60}})
-    until_(function() return w.map.id=='KC_BLACKTHORN_CONTEST_HALL' end,label..' returns to lobby')
-    local n=0
-    for _,t in ipairs(textLog) do if tostring(t):find('STAR SEAL!',1,true) then n=n+1 end end
-    return n
+  -- CONTINUE discards the live judging screen before it can finish the contest.
+  game:continueGame(written)
+  assert(game.save==written and w.map.id==halls[1][2],'CONTINUE adopts the judging slot on stage')
+  until_(function() return w.map.id==halls[1][1] end,'F1 CONTINUE cancels to the original lobby')
+  for i=1,6 do T.eq(game.save.party[i].nickname,'MON'..i,'CONTINUE party order '..i) end
+  T.eq(game.save.party[3].item,'FLOWER_MAIL','CONTINUE retains held stationery')
+  T.same(game.save.mail.party[3],{type='FLOWER_MAIL',message='MY LETTER',author='KRIS',
+    authorId=4321,species='MARILL'},'letter after CONTINUE')
+  local cancellations=0
+  for _,line in ipairs(textLog) do
+    if line:find('Contest cancelled',1,true) then cancellations=cancellations+1 end
   end
-  T.eq(masterWin('Seals MASTER'),1,'with Seals the first MASTER win announces the STAR SEAL once')
-  T.eq(game.save.sealGrants['kanto_contests:master_win'],'STAR','grant written')
-  T.eq(masterWin('later MASTER'),0,'a later MASTER win does not announce it again')
-  T.eq(game.save.sealGrants['kanto_contests:master_win'],'STAR','grant kept')
-  r.loader.mods.pokeball_seals=nil;r.loader.exports.pokeball_seals=nil
+  T.eq(cancellations,1,'F1 CONTINUE shows one cancellation')
+  -- Repeat from the same bytes and leave while recovery waits behind START.
+  game:continueGame(assert(Save.load(nil,data)))
+  textLog={}
+  local destination='AZALEA_MART'
+  if companions then
+    chooseStart('WARP',true)
+    local function pick(label)
+      for _=1,80 do
+        local page=game.stack:top()
+        assert(page and page.screenId=='GoldDevKitPick','WARP picker missing')
+        for i,name in ipairs(page.items) do
+          if name==label then page.onChoose(i); return end
+        end
+        assert(page.items[#page.items]:match('^NEXT'),'missing WARP option '..label)
+        page.onChoose(#page.items)
+      end
+      error('WARP picker did not reach '..label)
+    end
+    pick('AZALEA')
+    pick('MART')
+  else
+    w:warpToMapId(destination,3,7,'down')
+  end
+  assert(w.map.id==destination,'warp did not land')
+  for _=1,5 do tick() end
+  T.eq(w.map.id,destination,'deferred cancellation respects an intervening warp')
+  for _,line in ipairs(textLog) do
+    T.check(not line:find('Contest cancelled',1,true),'no cancellation at warp destination')
+  end
+  T.eq(#game.save.party,6,'whole party after leaving the interrupted stage')
+  -- A listener may also warp after the box opened but before its callback.
+  game:continueGame(assert(Save.load(nil,data)))
+  tick()
+  local dismiss=assert(w.pendingText,'stage cancellation must be open')
+  w.pendingText=nil
+  w:warpToMapId(destination,3,7,'down')
+  dismiss()
+  T.eq(w.map.id,destination,'stale dismissal cannot leave the new map')
 end
 T.check(not dusk.give(game.save,data),'reward cannot be claimed twice')
 T.eq(game.save.inventory[dusk.item],1,'one-time reward stays one')
@@ -390,7 +488,8 @@ T.eq(stored.party[2].nickname,'WITCH','second Pokemon preserved')
 T.eq(stored.mail.party[2].message,'SAFE','held mail restored with its Pokemon')
 local unexpected=0
 for _,err in ipairs(r.errors or {}) do
-  if not tostring(err):find('Bundled evolutions are disabled',1,true) then
+  if not tostring(err):find('Bundled evolutions are disabled',1,true)
+      and not (companions and tostring(err):match('^gold_dev_kit: GDK v')) then
     unexpected=unexpected+1; print('LOAD_ERROR',err)
   end
 end
@@ -413,6 +512,95 @@ do
   local mon=okW and r1==true and r2 or nil
   T.eq(type(mon)=='table' and mon.contestWins and mon.contestWins.TOUGH,1,'loaded-mod withdraw keeps contest wins')
   T.eq(type(mon)=='table' and mon.statExp and mon.statExp.attack,9000,'loaded-mod withdraw keeps stat exp')
+end
+if companions then
+  -- A fresh slot with an eligible entrant, before its first MASTER result.
+  game.save=Save.newGame({playerName='KRIS',trainerId=4321,data=data})
+  game:adoptSave(game.save)
+  local team=freshParty()
+  local lead=team[3]
+  lead.contestWins={BEAUTY=3}
+  lead.contest.beauty=100
+  lead.moves={{id='RAIN_DANCE',pp=5},{id='SURF',pp=15}}
+  assert(not game.save.sealGrants and not r.loader.exports.pokeball_seals.ownsSeal('STAR'))
+
+  -- Optional first-win observation for the quest owner's closing decision.
+  local closing=arg[5]
+  local resume
+  if closing=='hold' then
+    Runtime.events:on('mod.kanto_contests.result',function(ev)
+      ev.hold=true
+      resume=ev.resume
+    end)
+  elseif closing then
+    assert(closing=='stage' or closing=='lobby' or closing=='exhibit')
+    game.save.kcCastPlan={slots={},closing=closing=='exhibit' and 'lobby' or closing,
+      record=closing~='exhibit'}
+  end
+  local function master(label)
+    enter(halls[4][1],2)
+    until_(function() local top=game.stack:top();return top and top.E end,label..' judging')
+    local screen=game.stack:top()
+    assert(screen.rank=='MASTER' and screen.s.c[1].mon==lead)
+    for _=1,1200 do
+      if screen.finished then break end
+      pressed='a'
+      if screen.phase=='menu' and #screen.msgs==0 then
+        local choice=screen.s.turn%2==1 and 1 or 2
+        if screen.menuCursor~=choice then pressed='down' end
+      end
+      screen:update(1/60)
+    end
+    pressed=nil
+    assert(screen.finished and screen.s.turn==5 and #screen.final==4,label..' incomplete tally')
+    if closing=='hold' then assert(resume)('stage') end
+    if closing=='stage' or closing=='hold' then
+      T.eq(w.map.id,halls[4][2],label..' stays on stage')
+    else
+      until_(function() return w.map.id==halls[4][1] end,label..' closing')
+    end
+    local announcements=0
+    for _,line in ipairs(textLog) do
+      if line:find('STAR SEAL!',1,true) then announcements=announcements+1 end
+    end
+    return announcements,screen.place
+  end
+  local first,place=master('first MASTER')
+  T.eq(place,1,'first MASTER won through the tally')
+  if closing then
+    local earned=(game.save.sealGrants or {})['kanto_contests:master_win']
+    local recorded=closing~='exhibit'
+    T.eq(game.save.kcLastContest.recorded,recorded,'quest record flag')
+    T.eq(earned,recorded and 'STAR' or nil,'quest first win grant')
+    assert(game:writeSave())
+    local saved=assert(Save.load(nil,data))
+    T.eq((saved.sealGrants or {})['kanto_contests:master_win'],earned,'quest grant after reload')
+    print('quest closing',closing,'place',place,'grant',earned,'announcement pages',first)
+    r.release()
+    T.finish('quest closing observation')
+    return
+  end
+  T.eq(first,1,'first earned MASTER announces STAR')
+  T.eq(lead.contestWins.BEAUTY,4,'MASTER tally records one win')
+  assert((game.save.sealGrants or {})['kanto_contests:master_win']=='STAR','earned STAR grant missing')
+  assert(game:writeSave())
+  game:continueGame(assert(Save.load(nil,data)))
+  lead=game.save.party[3]
+  chooseStart('SEALS')
+  local case=game.stack:top()
+  assert(case.screenId=='PokeballSealsWardrobe','START must open the Seal Case')
+  for _,key in ipairs({'a','down','right'}) do pressed=key; case:update(0) end
+  pressed=nil
+  T.eq(game.save.party[1].seals and game.save.party[1].seals[1],'STAR','STAR selectable in the case')
+  T.check(game.save.modData.pokeball_seals.sealCase.STAR,'case adopted the grant')
+  game.stack:pop()
+  for attempt=1,6 do
+    local pages
+    pages,place=master('repeat MASTER '..attempt)
+    T.eq(pages,0,'later results do not repeat the announcement')
+    if place==1 then break end
+  end
+  T.eq(place,1,'won a second MASTER on the continued slot')
 end
 r.release()
 T.finish('release behavior and Dusk challenge')

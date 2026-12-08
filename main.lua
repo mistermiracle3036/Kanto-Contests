@@ -4048,9 +4048,10 @@ local function kcGold(mod, VERSION)
   local function restoreParty(world)
     return restoreSavedParty(world and world.game and world.game.save)
   end
-  local recoveryPending = false
+  local recoveryMap
   mod.events:on("save.loading", function(ctx)
     local save = ctx and ctx.raw
+    recoveryMap, KCG.repark = nil, nil
     if restoreSavedParty(save) then save.kcContestInterrupted = true end
     clearPendingContest()
     pendingRank = nil
@@ -4094,6 +4095,7 @@ local function kcGold(mod, VERSION)
   end
   mod.events:on("checkpoint.restored", function(ctx)
     local save = ctx and ctx.game and ctx.game.save
+    recoveryMap, KCG.repark = nil, nil
     if restoreSavedParty(save) then save.kcContestInterrupted = true end
     clearPendingContest()
     pendingRank, stageReturn = nil, nil
@@ -5360,9 +5362,10 @@ local function kcGold(mod, VERSION)
       -- leaves the current one alone.
       useTown(townOfMap(mapId))
       local save = world and world.game and world.game.save
+      recoveryMap = nil
       if save and not pendingContest and (save.kcContestInterrupted or save.kcPartyStash) then
         restoreParty(world)
-        recoveryPending = STAGE_DEF and mapId == STAGE_DEF.id or false
+        recoveryMap = STAGE_DEF and mapId == STAGE_DEF.id and world.map
         save.kcContestInterrupted = nil
       end
       -- Give the party back the moment the player is anywhere but the
@@ -5473,6 +5476,9 @@ local function kcGold(mod, VERSION)
     -- park the team again after a save, before the frame runs
     if KCG.repark then pcall(KCG.reparkNow, mod.world:overworld()) end
     local r = next_(game, dt)
+    -- START writes from inside this update. Finish the live repark before
+    -- interpreting the serialized interruption marker as a loaded contest.
+    if KCG.repark then pcall(KCG.reparkNow, mod.world:overworld()) end
     -- Our own clock. The engine ages its emote only in World:step,
     -- which does not run while dialogue is up -- which is exactly when
     -- appeal hearts are on screen. Without this NOTHING ticks: the
@@ -5485,14 +5491,19 @@ local function kcGold(mod, VERSION)
     if game.save and game.save.kcContestInterrupted then
       local world=mod.world:overworld()
       restoreParty(world)
-      recoveryPending=world and world.map and STAGE_DEF and world.map.id==STAGE_DEF.id or false
+      recoveryMap = world and world.map and STAGE_DEF and world.map.id == STAGE_DEF.id and world.map
       game.save.kcContestInterrupted=nil
     end
-    if recoveryPending then
+    if recoveryMap then
       local world = mod.world:overworld()
-      if KCG.idle(world, game) then
-        recoveryPending = false
-        world:showText("Contest cancelled.\nYour team is back.", function() leaveStage(world) end)
+      if world and world.map and world.map ~= recoveryMap then
+        recoveryMap = nil
+      elseif world and world.map == recoveryMap and KCG.idle(world, game) then
+        local stage = recoveryMap
+        recoveryMap = nil
+        world:showText("Contest cancelled.\nYour team is back.", function()
+          if mod.world:overworld() == world and world.map == stage then leaveStage(world) end
+        end)
       end
       return r
     end
@@ -6696,7 +6707,7 @@ local function kcGold(mod, VERSION)
 end
 
 return function(mod)
-  local VERSION = "0.37.75"
+  local VERSION = "0.37.76"
   mod.exports.version = VERSION
   mod.exports.owns = {
     trainers = { "OPP_KC_JUDGE" },
