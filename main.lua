@@ -6827,6 +6827,105 @@ return function(mod)
     return save and save.kcLastContest or nil
   end
   mod.exports.categories = KC_CATEGORY
+  -- Part A (Contest Everywhere, Antigravity order 79; REQUESTS 1731):
+  -- read-only move profile & combo exports over KC_CONTEST_MOVES /
+  -- KC_CONTEST_EFFECTS. Code as delivered, wrapped in do...end so it adds
+  -- no locals to this function. Contract: exchange/CONTRACTS.md
+  -- "Contest move profiles".
+  do
+  local KC_COMBOS_INTO, KC_COMBOS_FROM = {}, {}
+  do
+    local byStarter = {}
+    for moveId, row in pairs(KC_CONTEST_MOVES) do
+      if row.starter then
+        byStarter[row.starter] = byStarter[row.starter] or {}
+        byStarter[row.starter][#byStarter[row.starter] + 1] = moveId
+      end
+    end
+    for moveId, row in pairs(KC_CONTEST_MOVES) do
+      if type(row.after) == "table" then
+        local fromList = {}
+        for _, starterId in ipairs(row.after) do
+          for _, starterMove in ipairs(byStarter[starterId] or {}) do
+            fromList[#fromList + 1] = starterMove
+            KC_COMBOS_INTO[starterMove] = KC_COMBOS_INTO[starterMove] or {}
+            KC_COMBOS_INTO[starterMove][#KC_COMBOS_INTO[starterMove] + 1] = moveId
+          end
+        end
+        if #fromList > 0 then
+          table.sort(fromList)
+          KC_COMBOS_FROM[moveId] = fromList
+        end
+      end
+    end
+    for _, list in pairs(KC_COMBOS_INTO) do table.sort(list) end
+  end
+
+  local KC_FALLBACK_TYPE_CAT = {
+    FIRE = "beauty", ICE = "beauty", WATER = "beauty", FAIRY = "beauty",
+    ELECTRIC = "cool", DRAGON = "cool", FLYING = "cool", STEEL = "cool",
+    NORMAL = "cute", GRASS = "cute",
+    PSYCHIC_TYPE = "smart", PSYCHIC = "smart", GHOST = "smart",
+    DARK = "smart", POISON = "smart", BUG = "smart",
+    FIGHTING = "tough", ROCK = "tough", GROUND = "tough",
+  }
+
+  local function copyList(t)
+    local out = {}
+    for i = 1, #(t or {}) do out[i] = t[i] end
+    return out
+  end
+
+  mod.exports.getMoveProfile = function(moveId)
+    local id = type(moveId) == "string" and moveId:upper() or ""
+    local row = KC_CONTEST_MOVES[id]
+    if row then
+      local fx = KC_CONTEST_EFFECTS[row.effect] or { appeal = 20, jam = 0 }
+      -- Appeal / jam are stored in tens (10..80 / 0..40); divide by 10 and clamp to 1..6 / 0..6.
+      local appeal = math.max(1, math.min(6, math.floor((fx.appeal or 20) / 10)))
+      local jam = math.max(0, math.min(6, math.floor((fx.jam or 0) / 10)))
+      return {
+        category = tostring(row.cat or "TOUGH"):lower(),
+        appeal = appeal,
+        jam = jam,
+        combosInto = copyList(KC_COMBOS_INTO[id]),
+        combosFrom = copyList(KC_COMBOS_FROM[id]),
+        source = "kanto_contests",
+      }
+    end
+    -- Deterministic type/power fallback for unknown / Gen 3+ moves so callers never crash.
+    local moves = mod.game and mod.game.data and mod.game.data.moves
+    local def = moves and moves[id] or nil
+    local mtype = def and def.type and tostring(def.type):upper() or "NORMAL"
+    local power = def and tonumber(def.power) or 0
+    local appeal = power >= 90 and 4 or (power >= 60 and 3 or 2)
+    return {
+      category = KC_FALLBACK_TYPE_CAT[mtype] or "tough",
+      appeal = appeal,
+      jam = 0,
+      combosInto = {},
+      combosFrom = {},
+      source = "kanto_contests_fallback",
+    }
+  end
+
+  mod.exports.isCombo = function(prevMoveId, currMoveId)
+    if type(prevMoveId) ~= "string" or type(currMoveId) ~= "string" then
+      return false, 0
+    end
+    local prev = KC_CONTEST_MOVES[prevMoveId:upper()]
+    local curr = KC_CONTEST_MOVES[currMoveId:upper()]
+    if not (prev and curr and prev.starter and type(curr.after) == "table") then
+      return false, 0
+    end
+    for _, starterId in ipairs(curr.after) do
+      if starterId == prev.starter then
+        return true, 2
+      end
+    end
+    return false, 0
+  end
+  end
   mod.exports.opposed = KC_OPPOSED
   mod.exports.snacks = {}
   for _, s in ipairs(KC_SNACKS) do mod.exports.snacks[s.category] = s.id end

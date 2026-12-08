@@ -47,6 +47,18 @@ T.check(#(r.errors or {})==0,'all dependencies load without errors')
 local x=r.loader.exports.kanto_contests
 T.eq(x and x.questHooks,2,'updated quest hook version')
 T.check(type(x and x.bestRank)=='function','best-rank export')
+-- REQUESTS 1731: Contest Everywhere's read-only move profile exports
+do
+  local p=x.getMoveProfile('bonemerang')
+  T.eq(p.category,'tough','move profile category');T.eq(p.appeal,4,'move profile appeal');T.eq(p.jam,0,'move profile jam')
+  T.eq(p.source,'kanto_contests','move profile source')
+  local from=false;for _,m in ipairs(p.combosFrom) do if m=='BONE_CLUB' then from=true end end
+  T.check(from,'BONE_CLUB combos into BONEMERANG')
+  T.eq(x.getMoveProfile('EXPLOSION').appeal,6,'8-heart appeal clamps to 6')
+  T.eq(x.getMoveProfile('NOT_A_MOVE').source,'kanto_contests_fallback','unknown move falls back')
+  local ok,bonus=x.isCombo('bone_club','BONEMERANG');T.eq(ok,true,'isCombo starter->after');T.eq(bonus,2,'combo bonus')
+  T.eq((x.isCombo('TACKLE','BONEMERANG')),false,'no combo without a starter');T.eq((x.isCombo(nil,'BONEMERANG')),false,'nil is no combo')
+end
 
 local game={data=r.data,save={party={},boxes={},inventory={},player={badges={},money=5000},flags={}},
   stack={items={}},options={}}

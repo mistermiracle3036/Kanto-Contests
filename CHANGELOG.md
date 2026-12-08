@@ -67,7 +67,8 @@ New in this version: saving from START on the contest stage no longer
 cancels the contest you are in. And if a save is loaded mid-contest and
 you leave the stage before the "Contest cancelled" message appears (for
 example with a warp from another mod), the message no longer follows you
-and pulls you back to the contest lobby.
+and pulls you back to the contest lobby. With Contest Everywhere installed,
+its contests now use this mod's own move categories, hearts and combos.
 
 ## 0.37.75
 
