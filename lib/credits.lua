@@ -39,7 +39,13 @@
 -- v10 (2026-12-02, developer via the Desk: "One row, a list per mod"): a
 -- counted work ("Props and UI (76)") is ONE row per artist, "Props and UI",
 -- whose page lists each mod with its count; wide USED IN names go one a row.
-local LIB_VERSION = 10
+-- v11 (2026-12-05, developer: "some anima nel sprites not right size because
+-- they are bigger than standard"; pick "B: full size"): a walker's frame is
+-- the table's walkFrame (the sheet's own first frame) when it has one, not a
+-- fixed 16x16 corner. A character page draws the whole frame at its own size,
+-- with the credit lines under the rule when it is bigger than 16x16; a list
+-- row shrinks it to fit 16.
+local LIB_VERSION = 11
 local DESC = { "Who made", "the art" }
 local ROW_ID = "credits:book"
 local CRYSTAL = "CRYSTAL"
@@ -76,6 +82,12 @@ function Credits.attach(mod, initialEntries)
       walkBy = optionalString(c.walkBy), battleBy = optionalString(c.battleBy),
       battleClass = optionalString(c.battleClass),
       pal = type(c.pal) == "number" and c.pal or nil, used = {}, files = {} }
+    -- v11: the walker's own first frame {x, y, w, h} on an oversized sheet
+    local f = c.walkFrame
+    if type(f) == "table" and type(f[1]) == "number" and type(f[2]) == "number"
+        and type(f[3]) == "number" and type(f[4]) == "number" and f[3] > 0 and f[4] > 0 then
+      copy.walkFrame = { f[1], f[2], f[3], f[4] }
+    end
     union(copy.used, c.used)
     -- a four-grey Pokemon front's own colours (white, light, dark, black from
     -- its species definition; credits_table.py, REQUESTS 979)
@@ -107,7 +119,7 @@ function Credits.attach(mod, initialEntries)
         if existing then
           union(existing.used, copy.used)
           for id, f in pairs(copy.files) do existing.files[id] = existing.files[id] or f end
-          for _, k in ipairs({ "walk", "front", "walkBy", "battleBy", "battleClass", "pal", "monColors" }) do
+          for _, k in ipairs({ "walk", "front", "walkBy", "battleBy", "battleClass", "pal", "monColors", "walkFrame" }) do
             if existing[k] == nil then existing[k] = copy[k] end
           end
         else
@@ -440,9 +452,17 @@ function Credits.attach(mod, initialEntries)
         local path, colour = walkerPath(c)
         local img = path and image(path)
         if img then
+          -- v11: the table's walkFrame {x, y, w, h} is the sheet's own first
+          -- frame (anima-nel frames are not a grid: Gyarados 16x48, Crobat
+          -- 32x16); without one, the standard 16x16 at the top left
+          local w, h = img:getDimensions()
+          local f = type(c.walkFrame) == "table" and c.walkFrame or {}
+          local fx, fy = tonumber(f[1]) or 0, tonumber(f[2]) or 0
+          local fw = math.max(1, math.min(tonumber(f[3]) or 16, w - fx))
+          local fh = math.max(1, math.min(tonumber(f[4]) or 16, h - fy))
           -- the registered palette (registry), else the palette the mod registered
           -- the sprite with; with neither, the greys as drawn -- never a guess
-          walkerArts[c] = { image = img, quad = love.graphics.newQuad(0, 0, 16, 16, img:getDimensions()),
+          walkerArts[c] = { image = img, quad = love.graphics.newQuad(fx, fy, fw, fh, w, h), w = fw, h = fh,
             colors = not colour and (objColors(c.pal) or whiteZero(registeredPalette(path))) or nil,
             trueColor = colour == true }
         else
@@ -451,18 +471,26 @@ function Credits.attach(mod, initialEntries)
       end
       return walkerArts[c] or nil
     end
-    local function drawArt(a, x, y)
+    local function drawArt(a, x, y, s)
+      s = s or 1
       love.graphics.setColor(1, 1, 1, 1)
       paletted(a.colors, a.trueColor, function()
-        if a.quad then love.graphics.draw(a.image, a.quad, x, y) else love.graphics.draw(a.image, x, y) end
+        if a.quad then love.graphics.draw(a.image, a.quad, x, y, 0, s, s)
+        else love.graphics.draw(a.image, x, y, 0, s, s) end
       end)
       love.graphics.setColor(0, 0, 0, 1)
     end
-    local function drawWalker(c, x, y)
+    -- -> drawn, drawn width, drawn height. `box` fits the frame into box x box
+    -- (a list row); otherwise it is drawn at its own size (anima-nel's largest
+    -- frame is 64 tall, so nothing is scaled on a page).
+    local function drawWalker(c, x, y, box)
       local a = walkerArt(c)
       if not a then return false end
-      drawArt(a, x, y)
-      return true
+      local size = math.max(a.w or 16, a.h or 16)
+      local limit = box or 64
+      local s = size > limit and limit / size or 1
+      drawArt(a, x, y, s)
+      return true, math.floor((a.w or 16) * s + 0.5), math.floor((a.h or 16) * s + 0.5)
     end
     local function portraitArt(c)
       if portraitArts[c] ~= nil then return portraitArts[c] or nil end
@@ -536,18 +564,45 @@ function Credits.attach(mod, initialEntries)
         local pack, items = work:match("^(via [^:]+):%s*(.+)$")
         local name, n = work:match("^(.-)%s+%((%d+)%)$")
         if pack then packs[#packs + 1] = { pack = pack, items = items, used = workUsed[i] }
-        -- only a slice from ONE mod has a count that belongs to that mod; a
-        -- count shared by several (Credits Book's own table) keeps its row
         elseif name and name ~= "" and not by[work] and not by[name]
-          and workUsed[i] and #workUsed[i] == 1 then
+          and workUsed[i] and #workUsed[i] > 0 then
           local group = counted[name]
           if not group then
             group = { work = name, used = {} }
             counted[name] = group
             plain[#plain + 1] = group
           end
-          union(group.used, { workUsed[i][1] .. " (" .. n .. ")" })
+          -- a slice from ONE mod has a count that belongs to that mod; a count
+          -- shared by several (Credits Book's own table) folds into the same
+          -- row as the bare names (v11, REQUESTS 2321: v10 kept it as a second row)
+          if #workUsed[i] == 1 then union(group.used, { workUsed[i][1] .. " (" .. n .. ")" })
+          else
+            group.shared = group.shared or {}
+            group.shared[#group.shared + 1] = { mods = workUsed[i], n = n }
+          end
         else plain[#plain + 1] = { work = work, used = workUsed[i] } end
+      end
+      -- a shared count: kept whole ("COLOSSEUM, CONTESTS (158)") when none of
+      -- its mods has its own count; otherwise only the mods without one are
+      -- named, so no mod is listed twice
+      for _, group in pairs(counted) do
+        local own = {}
+        for _, u in ipairs(group.used) do
+          local m = u:match("^(.-) %(%d+%)$")
+          if m then own[m] = true end
+        end
+        for _, sh in ipairs(group.shared or {}) do
+          local any = false
+          for _, m in ipairs(sh.mods) do any = any or own[m] end
+          if not any then
+            union(group.used, { table.concat(sh.mods, ", ") .. " (" .. sh.n .. ")" })
+          else
+            for _, m in ipairs(sh.mods) do
+              if not own[m] then union(group.used, { m }) end
+            end
+          end
+        end
+        group.shared = nil
       end
       for _, w in ipairs(sorted(plain)) do add(w.work, w.used) end
       for _, p in ipairs(packs) do
@@ -686,7 +741,7 @@ function Credits.attach(mod, initialEntries)
           else
             if index == page.cursor then Font.drawCode(mod.ui.Theme.cursor, 0, y) end
             local textX = page.rows.walkers and NAME_X or 8
-            if row.character and row.character.walk then drawWalker(row.character, 8, y - 4) end
+            if row.character and row.character.walk then drawWalker(row.character, 8, y - 4, 16) end
             Font.draw(fit(row.text, math.min(144, 160 - textX)), textX, y)
           end
         end
@@ -708,7 +763,15 @@ function Credits.attach(mod, initialEntries)
       for i = 1, math.min(c and 2 or 5, #nameLines) do Font.draw(nameLines[i], x, y); y = y + 8 end
       y = y + 8
       local lineX = x
-      if c and c.walk and drawWalker(c, x, y) then lineX = x + 20 end
+      local ruleY, walkSize = 64, 0
+      if c and c.walk then
+        local drawn, fw, fh = drawWalker(c, x, y)
+        if drawn then
+          walkSize = math.max(fw, fh)
+          -- v11: a frame bigger than 16x16 puts the credit lines under it
+          if walkSize > 16 then ruleY = math.max(64, y + fh + 2) else lineX = x + 20 end
+        end
+      end
       local lineW = 160 - 8 - lineX
       local credits = {}
       if c and (c.walkBy or c.battleBy) then
@@ -722,7 +785,7 @@ function Credits.attach(mod, initialEntries)
       -- double rule at full width, so no credited word is cut.
       local need = 0
       for i, cr in ipairs(credits) do need = need + 1 + #wrap(cr[2], lineW) + (i > 1 and 1 or 0) end
-      local below = y + need * 8 > 64
+      local below = walkSize > 16 or y + need * 8 > 64
       if not below then
         for _, cr in ipairs(credits) do
           Font.draw(cr[1], lineX, y); y = y + 8
@@ -730,8 +793,8 @@ function Credits.attach(mod, initialEntries)
           y = y + 8
         end
       end
-      rule(64); rule(66)
-      y = 72
+      rule(ruleY); rule(ruleY + 2)
+      y = ruleY + 8
       if below then
         for _, cr in ipairs(credits) do
           for _, line in ipairs(wrap(cr[1] .. " " .. cr[2], 144)) do Font.draw(line, 8, y); y = y + 8 end

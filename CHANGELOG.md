@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.37.78
+## 0.37.79
 
 **Updating from 0.37.62?** Here is everything since the last release.
 
@@ -63,7 +63,11 @@
   green, and the stadium boy and girl) now list their artists, MOLLY and
   NolanKrawczak.
 
-New in this version: if your first MASTER win comes in a contest that a
+New in this version: the credits page is brought up to date.
+
+## 0.37.78
+
+If your first MASTER win comes in a contest that a
 quest from another mod runs, you now see "You got the STAR SEAL!" once
 the quest's scene is over and you can move again. Before, that message
 was skipped. You need Pokeball Seals installed to see it.
