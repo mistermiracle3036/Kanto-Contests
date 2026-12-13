@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.37.79
+## 0.37.80
 
 **Updating from 0.37.62?** Here is everything since the last release.
 
@@ -63,7 +63,12 @@
   green, and the stadium boy and girl) now list their artists, MOLLY and
   NolanKrawczak.
 
-New in this version: the credits page is brought up to date.
+New in this version: the credits page is brought up to date again, with
+the latest artist list.
+
+## 0.37.79
+
+The credits page is brought up to date.
 
 ## 0.37.78
 
