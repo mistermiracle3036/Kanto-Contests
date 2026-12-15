@@ -6726,7 +6726,7 @@ local function kcGold(mod, VERSION)
 end
 
 return function(mod)
-  local VERSION = "0.37.80"
+  local VERSION = "0.37.81"
   mod.exports.version = VERSION
   mod.exports.owns = {
     trainers = { "OPP_KC_JUDGE" },
@@ -7015,6 +7015,25 @@ return function(mod)
           else
             for _, v in ipairs(list) do owns[key][#owns[key] + 1] = v end
           end
+        end
+      end
+    end
+    -- CONTEST EVERYWHERE, folded in (0.37.81). The overworld
+    -- Mini-Appeal, the Ecruteak "Steps for the Bell" dance and the CH.9
+    -- stream viewer, exactly as contest_everywhere 0.1.8 shipped them. It
+    -- keeps its save under "ce_" keys (copied once from the old mod's bucket)
+    -- and stands down while the old contest_everywhere mod is still loaded;
+    -- everywhere/fold.lua says how. Gen 2 only, as it always was.
+    do
+      local ok, err = pcall(function()
+        assert(load(assert(mod:read("everywhere/fold.lua")),
+          "@" .. mod.id .. "/everywhere/fold.lua"))()(mod)
+      end)
+      if not ok then
+        mod.log:warn("contest everywhere: %s", tostring(err))
+        local okR, Runtime = pcall(require, "src.mods.Runtime")
+        if okR and type(Runtime) == "table" and type(Runtime.reportError) == "function" then
+          pcall(Runtime.reportError, mod.id, "CONTEST EVERYWHERE\n" .. tostring(err))
         end
       end
     end

@@ -1,4 +1,10 @@
 # Exact paths: modkit ignore files do not interpret globs or directory prefixes.
+tests/everywhere/fold_save_test.lua
+tests/everywhere/fold_loader_test.lua
+tests/everywhere/choice_box.lua
+tests/everywhere/save_rewards.lua
+tests/everywhere/ritual_reload.lua
+tests/everywhere/super_ranks.lua
 tests/wooble_compat_test.lua
 tests/daycare_keep_test.lua
 tests/shadow_daycare_test.lua
