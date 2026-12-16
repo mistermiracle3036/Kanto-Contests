@@ -1829,7 +1829,7 @@ local function kcGold(mod, VERSION)
     --
     -- GameVersion.engine() is the right split: gold and silver share "gs",
     -- crystal is its own.
-    local tilesetId, blocks = def.tileset, def.blocks
+    local tilesetId = def.tileset
     if def.tiles then
       tilesetId = def.tiles.id
       -- required here: the file-scope GameVersion local is declared far
@@ -1839,12 +1839,6 @@ local function kcGold(mod, VERSION)
       local v = def.tiles.variants
         and (def.tiles.variants[engine] or def.tiles.variants.gs)
       if v then
-        -- Leave a way around a full queue. Keep the front two desk
-        -- blocks and turn the last one into two steps of clear aisle.
-        if engine == "crystal" and def.id == "KC_JOHTO_CONTEST_HALL" then
-          blocks = { unpack(def.blocks) }
-          blocks[9] = 5
-        end
         mod.content.tilesets:register(def.tiles.id, {
           id = def.tiles.id,
           image = v.image,
@@ -1867,7 +1861,7 @@ local function kcGold(mod, VERSION)
       generation = 2,
       tileset = tilesetId,
       width = def.width, height = def.height,
-      blocks = blocks,
+      blocks = def.blocks,
       -- a composed sheet has its border at a known index; a vanilla one
       -- keeps 0, which IS that sheet's void block
       borderBlock = (def.tiles and def.tiles.border) or 0,
@@ -6739,7 +6733,7 @@ local function kcGold(mod, VERSION)
 end
 
 return function(mod)
-  local VERSION = "0.37.81"
+  local VERSION = "0.37.82"
   mod.exports.version = VERSION
   mod.exports.owns = {
     trainers = { "OPP_KC_JUDGE" },
