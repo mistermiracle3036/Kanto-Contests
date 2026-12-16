@@ -1,5 +1,88 @@
 # Changelog
 
+## 0.37.83
+
+**Updating from 0.37.62?** Here is everything since the last release.
+
+- **Three contest lobbies redrawn on Gold, Silver and Crystal.** In
+  Ecruteak, Cianwood and Blackthorn there is now always a way round the
+  waiting line, even when three people are queuing. Ecruteak keeps one
+  cabinet instead of two. Cianwood's counter holds the ledger and a
+  porthole replaces the red door. Blackthorn's back wall is solid (you
+  could walk on it before), a potted tree stands where the sofa was, and
+  three desks replace the counter. A game saved standing on that wall
+  loads one step down. Goldenrod's lobby stays as it was.
+- **Contest Everywhere is now part of Contests.** On Gold, Silver and
+  Crystal, the Ecruteak dance "Steps for the Bell" (the Kimono Elder in the
+  Dance Theater and the Ticket Scout outside), the three-turn Mini-Appeal
+  dance, and CH.9 KAI's livestream bouts in Goldenrod come with this mod.
+  If you played with Contest Everywhere before, remove it: your dance
+  progress, prizes already claimed and stream wins carry over, and nothing
+  is given twice. While Contest Everywhere is still installed, it keeps
+  running on its own and this copy stays out of its way.
+- **A STAR SEAL for your first MASTER win.** On Gold, Silver and Crystal,
+  winning a MASTER rank contest for the first time gives you the STAR
+  SEAL for Pokeball Seals. Without Pokeball Seals you see nothing new; if
+  you add it later, the seal is waiting in your SEAL CASE.
+- **Contest wins survive the Day-Care.** On Gold, Silver and Crystal, a
+  POKeMON you leave at the Day-Care comes back with its contest wins, so
+  the ribbons they earn are not lost. It also keeps its training (stat
+  experience, so its stats stay as high as they were) and anything other
+  mods gave it, such as its ability, even when several mods are installed.
+- **Contests follow Emerald's rules more closely.** A move that guards
+  against startling, or that leaves its user easier to startle, lasts one
+  round instead of the whole contest. A POKeMON too nervous to move no
+  longer lands its move's effect. A POKeMON that uses EXPLOSION can still
+  be startled during the round it explodes in.
+- **May waits for you.** If you tell her "Maybe later." at the RUINS OF
+  ALPH, she stays and asks again the next time you talk to her. If she
+  already left that way on your save, she is back.
+- **On Red, coming 1st on points wins.** A routine that ends with you
+  ahead of every rival now pays the prize and counts toward ribbons, even
+  if the judge's meter was not emptied.
+- **The crowd's roar plays once** when the crowd goes wild, not again on
+  every page.
+- **A contest crash is fixed.** If one rival's move put them last in line
+  and another's then moved someone up, the next appeal crashed the game.
+- **Credits in the Pokedex.** With UI Theme set to DEX+WATCH, START >
+  CREDITS opens inside the Pokedex. Without UI Theme, or on VANILLA, the
+  credits look exactly as before.
+- **Bug fixes:**
+  - A POKeMON that is sitting out a turn (after THRASH or EXPLOSION) no
+    longer announces a move it then does not use.
+  - The appraiser no longer gives you a second scarf of a colour you
+    already have in the item PC or on a POKeMON at the Day Care.
+  - Leaving Crystal's Goldenrod hall after loading a save there always
+    puts you back in Goldenrod, even if you visited another town's hall
+    earlier that session.
+  - On Gold and Silver, Goldenrod's street door leads into the Grand Hall
+    once it has opened.
+  - A long rival name no longer pushes "scores N hearts" onto a third row.
+  - A quest's exhibition contest that is not meant to count no longer
+    counts toward ribbons if the quest's line-up fails to load.
+  - Fixes for other mods running alongside: their scripts can no longer
+    find the controls stuck after a contest, and (on Red) their items keep
+    their POKeMON picker. If another mod has a screen open when you step
+    onto the stage, the contest now waits for it to close before it
+    starts.
+- **Safer with other species mods.** When the game loads, a POKeMON
+  brought back from an interrupted contest is always returned to your party
+  before anything checks whether its species is installed.
+- **Saving during a contest is safe.** If you tap SAVE while the judges
+  are scoring, the save keeps your whole team and its mail, so nothing can
+  go missing when you load it. Loading it cancels the contest and gives
+  your team back, as before.
+- **Corrected art credits** in the mod's notes: Barry, Cynthia and Steven
+  are credited to Bani, and Bill is Crystal's own.
+- **More artists named in START > CREDITS.** The alternate-colour sheets
+  (Brendan in blue and green, Dawn in winter clothes, May in blue and
+  green, and the stadium boy and girl) now list their artists, MOLLY and
+  NolanKrawczak.
+
+New in this version: the Ecruteak, Cianwood and Blackthorn lobbies are
+redrawn on Gold and Silver too, matching Crystal, and a Gold or Silver game
+saved on Blackthorn's back wall loads one step down.
+
 ## 0.37.82
 
 **Updating from 0.37.62?** Here is everything since the last release.
