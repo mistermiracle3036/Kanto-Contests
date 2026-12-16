@@ -936,7 +936,7 @@ local KC_HALLS = {
             },
             blocks = {
               { 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5 },
-              { 35, 36, 35, 36, 62, 63, 62, 63, 62, 63, 62, 63, 24, 25, 24, 25 },
+              { 35, 36, 78, 79, 62, 63, 94, 94, 62, 63, 69, 70, 24, 25, 85, 86 },
               { 78, 79, 78, 79, 94, 94, 94, 94, 69, 70, 69, 70, 85, 86, 85, 86 },
               { 78, 79, 78, 79, 94, 94, 94, 94, 69, 70, 69, 70, 85, 86, 85, 86 },
               { 69, 70, 69, 70, 85, 86, 85, 86, 69, 70, 69, 70, 85, 86, 85, 86 },
@@ -950,7 +950,7 @@ local KC_HALLS = {
             },
             collision = {
               { 0x07, 0x07, 0x07, 0x07 },
-              { 0x07, 0x07, 0x07, 0x07 },
+              { 0x07, 0x07, 0x07, 0x00 },
               { 0x07, 0x07, 0x00, 0x00 },
               { 0x07, 0x07, 0x00, 0x00 },
               { 0x00, 0x00, 0x00, 0x00 },
@@ -1226,18 +1226,18 @@ local KC_HALLS = {
             },
             blocks = {
               { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },   -- 0: the border block
-              { 16, 16, 14, 15, 18, 18, 30, 31, 4, 4, 4, 4, 4, 4, 4, 4 },
+              { 16, 16, 2, 3, 18, 18, 18, 18, 4, 4, 4, 4, 4, 4, 4, 4 },
               { 16, 16, 16, 16, 18, 18, 18, 18, 4, 4, 4, 4, 4, 4, 4, 4 },
               { 16, 16, 2, 3, 18, 18, 18, 18, 4, 4, 4, 4, 4, 4, 4, 4 },
               { 16, 16, 2, 3, 18, 18, 45, 61, 4, 4, 82, 83, 4, 4, 92, 93 },
               { 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4 },
-              { 5, 51, 51, 51, 50, 17, 17, 17, 4, 4, 4, 4, 4, 4, 4, 4 },
-              { 51, 51, 51, 51, 17, 17, 17, 17, 4, 4, 4, 4, 4, 4, 4, 4 },
-              { 51, 51, 51, 6, 17, 17, 17, 34, 4, 4, 4, 4, 4, 4, 4, 4 },
+              { 9, 10, 10, 10, 59, 60, 128, 129, 4, 4, 4, 4, 4, 4, 4, 4 },
+              { 68, 69, 10, 10, 128, 129, 128, 129, 4, 4, 4, 4, 4, 4, 4, 4 },
+              { 10, 10, 10, 12, 128, 129, 59, 60, 4, 4, 4, 4, 4, 4, 4, 4 },
               { 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 9, 10, 4, 4, 25, 44 },
-              { 4, 4, 4, 4, 4, 4, 4, 4, 10, 10, 10, 12, 68, 69, 44, 28 },
+              { 4, 4, 4, 4, 4, 4, 4, 4, 10, 10, 10, 12, 44, 44, 44, 28 },
               { 4, 4, 20, 26, 4, 4, 59, 60, 4, 4, 4, 4, 4, 4, 4, 4 },
-              { 130, 130, 130, 53, 11, 11, 59, 60, 4, 4, 4, 4, 4, 4, 4, 4 },
+              { 130, 130, 130, 53, 128, 129, 59, 60, 4, 4, 4, 4, 4, 4, 4, 4 },
               { 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 35, 35, 35, 35 },
             },
             collision = {
@@ -1517,12 +1517,12 @@ local KC_HALLS = {
             },
             blocks = {
               { 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 54 },   -- 0: the border block
-              { 56, 56, 56, 56, 57, 57, 57, 57, 35, 36, 36, 37, 87, 88, 88, 89 },
-              { 56, 56, 69, 69, 57, 57, 85, 85, 1, 38, 1, 38, 38, 1, 38, 1 },
-              { 56, 56, 56, 56, 57, 57, 57, 57, 1, 38, 1, 38, 38, 1, 38, 1 },
-              { 56, 56, 64, 66, 57, 57, 10, 11, 1, 38, 10, 11, 38, 1, 26, 27 },
+              { 44, 45, 34, 34, 60, 61, 34, 34, 46, 47, 1, 38, 62, 63, 38, 1 },
+              { 34, 34, 34, 34, 34, 34, 34, 34, 1, 38, 1, 38, 38, 1, 38, 1 },
+              { 34, 34, 34, 34, 34, 34, 34, 34, 1, 38, 1, 38, 38, 1, 38, 1 },
+              { 34, 34, 64, 66, 34, 34, 10, 11, 1, 38, 10, 11, 38, 1, 26, 27 },
               { 1, 38, 1, 38, 38, 1, 38, 1, 1, 38, 1, 38, 38, 1, 38, 1 },
-              { 34, 34, 34, 34, 92, 93, 92, 93, 1, 38, 1, 38, 38, 1, 38, 1 },
+              { 64, 65, 65, 66, 76, 77, 77, 78, 1, 38, 1, 38, 38, 1, 38, 1 },
               { 14, 15, 1, 38, 30, 31, 38, 1, 1, 38, 1, 38, 38, 1, 38, 1 },
               { 1, 38, 14, 15, 38, 1, 30, 31, 1, 38, 1, 38, 38, 1, 38, 1 },
               { 44, 45, 1, 38, 60, 61, 38, 1, 46, 47, 1, 38, 62, 63, 38, 1 },
@@ -1530,10 +1530,10 @@ local KC_HALLS = {
             },
             collision = {
               { 0x07, 0x07, 0x07, 0x07 },
-              { 0x00, 0x00, 0x07, 0x07 },
-              { 0x00, 0x07, 0x00, 0x00 },
-              { 0x00, 0x00, 0x00, 0x00 },
-              { 0x00, 0x07, 0x00, 0x07 },
+              { 0x07, 0x07, 0x07, 0x00 },
+              { 0x07, 0x07, 0x00, 0x00 },
+              { 0x07, 0x07, 0x00, 0x00 },
+              { 0x07, 0x07, 0x00, 0x07 },
               { 0x00, 0x00, 0x00, 0x00 },
               { 0x90, 0x90, 0x00, 0x00 },
               { 0x00, 0x00, 0x00, 0x00 },
@@ -1829,7 +1829,7 @@ local function kcGold(mod, VERSION)
     --
     -- GameVersion.engine() is the right split: gold and silver share "gs",
     -- crystal is its own.
-    local tilesetId = def.tileset
+    local tilesetId, blocks = def.tileset, def.blocks
     if def.tiles then
       tilesetId = def.tiles.id
       -- required here: the file-scope GameVersion local is declared far
@@ -1839,6 +1839,12 @@ local function kcGold(mod, VERSION)
       local v = def.tiles.variants
         and (def.tiles.variants[engine] or def.tiles.variants.gs)
       if v then
+        -- Leave a way around a full queue. Keep the front two desk
+        -- blocks and turn the last one into two steps of clear aisle.
+        if engine == "crystal" and def.id == "KC_JOHTO_CONTEST_HALL" then
+          blocks = { unpack(def.blocks) }
+          blocks[9] = 5
+        end
         mod.content.tilesets:register(def.tiles.id, {
           id = def.tiles.id,
           image = v.image,
@@ -1861,7 +1867,7 @@ local function kcGold(mod, VERSION)
       generation = 2,
       tileset = tilesetId,
       width = def.width, height = def.height,
-      blocks = def.blocks,
+      blocks = blocks,
       -- a composed sheet has its border at a known index; a vanilla one
       -- keeps 0, which IS that sheet's void block
       borderBlock = (def.tiles and def.tiles.border) or 0,
@@ -4051,6 +4057,13 @@ local function kcGold(mod, VERSION)
   local recoveryMap
   mod.events:on("save.loading", function(ctx)
     local save = ctx and ctx.raw
+    -- The rear wall of the Master lobby used to admit the player.
+    -- Step down to free floor. Avoid the plant, the judge and the east file.
+    local p = save and save.position
+    if p and p.map == "KC_BLACKTHORN_CONTEST_HALL" and p.y == 0
+        and type(p.x) == "number" and require("src.core.GameVersion").current == "crystal" then
+      p.x, p.y = p.x == 4 and 5 or math.max(1, math.min(8, p.x)), 1
+    end
     recoveryMap, KCG.repark = nil, nil
     if restoreSavedParty(save) then save.kcContestInterrupted = true end
     clearPendingContest()
