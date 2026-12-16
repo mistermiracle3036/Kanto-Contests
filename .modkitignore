@@ -1,4 +1,5 @@
 # Exact paths: modkit ignore files do not interpret globs or directory prefixes.
+tests/blackthorn_wall_save_test.lua
 tests/everywhere/fold_save_test.lua
 tests/everywhere/fold_loader_test.lua
 tests/everywhere/choice_box.lua
