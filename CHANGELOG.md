@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.37.84
+## 0.37.85
 
 **Updating from 0.37.62?** Here is everything since the last release.
 
@@ -89,8 +89,13 @@
   green, and the stadium boy and girl) now list their artists, MOLLY and
   NolanKrawczak.
 
-New in this version: Honchkrow and Mismagius come from Expanded Species
-(above).
+New in this version: START > CREDITS no longer lists the Honchkrow and
+Mismagius art Contests used to carry (Expanded Species credits its own).
+
+## 0.37.84
+
+New in this version: Honchkrow and Mismagius come from Expanded Species.
+(Everything since 0.37.62 is listed under 0.37.85.)
 
 ## 0.37.83
 
