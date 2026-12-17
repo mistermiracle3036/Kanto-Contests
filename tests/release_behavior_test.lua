@@ -195,18 +195,29 @@ T.eq(dusk.sprite,'SPRITE_KC_FANTINA','Fantina uses her commissioned sprite')
 local fantinaSprite=data.gen2Sprites[dusk.sprite]
 T.check(fantinaSprite and fantinaSprite.trueColor,'Fantina retains Indigo source colors')
 T.eq(fantinaSprite.paletteId,4,'Fantina uses Indigo fallback palette')
-T.check(data.pokemon.KC_HONCHKROW and data.pokemon.KC_MISMAGIUS,'both evolutions registered')
-T.check(data.gen2Pokedex.entries.KC_MISMAGIUS~=nil,'custom dex entry installed')
-T.check(data.gen2Icons.species.KC_HONCHKROW~=nil,'custom party icon installed')
-T.same(data.gen2Palettes.pokemon.KC_MISMAGIUS.normal,{{230,41,140},{66,49,99}},'Polished Crystal palette installed')
-for base,target in pairs({MURKROW='KC_HONCHKROW',MISDREAVUS='KC_MISMAGIUS'}) do
+-- 0.37.84: no species of our own; the stone evolves into the shared
+-- catalog's HONCHKROW and MISMAGIUS when they are registered (Expanded
+-- Species; tests/catalog_species_save_test.lua loads the real one). Here a
+-- stand-in record is put in place for the evolution path, then removed.
+T.check(data.pokemon.KC_HONCHKROW==nil and data.pokemon.KC_MISMAGIUS==nil,'no private species registered')
+for base in pairs({MURKROW=true,MISDREAVUS=true}) do
+  local mon=Mon.new(data,base,30,{moves={'TACKLE'}})
+  T.check(not Items.useOnMon(dusk.item,mon,data).used,'without the catalog species the stone does nothing on '..base)
+end
+local function standIn(id,base)
+  local row={}
+  for k,v in pairs(data.pokemon[base]) do row[k]=v end
+  row.id,row.name,row.evolutions=id,id,{}
+  data.pokemon[id]=row
+end
+standIn('HONCHKROW','MURKROW'); standIn('MISMAGIUS','MISDREAVUS')
+for base,target in pairs({MURKROW='HONCHKROW',MISDREAVUS='MISMAGIUS'}) do
   local mon=Mon.new(data,base,30,{moves={'TACKLE'},nickname='PARTNER'})
   mon.contestWins={COOL=3}; mon.contestRanks={COOL={HYPER=true}}
   mon.contest={cool=100};mon.kcSheen=80;mon.item='BERRY'
   local result=Items.useOnMon(dusk.item,mon,data)
   T.check(result.used,'Dusk Stone accepts '..base)
   T.eq(result.evolution.into,target,'correct evolution target for '..base)
-  T.eq(Evolution.checkMon(data,mon,{force=true,item=dusk.item}).into,target,'native stone eligibility')
   local evolved=Evolution.apply(data,mon,result.evolution)
   T.eq(evolved.species,target,'native evolution produces '..target)
   T.eq(evolved.nickname,'PARTNER','nickname retained')
@@ -482,25 +493,30 @@ w:warpToMapId(halls[1][2],3,3,'down')
 until_(function()return w.map.id==halls[1][1]end,'interrupted stage returns to lobby')
 T.eq(#game.save.party,6,'cancelled contest stays playable with whole team')
 
--- Switching bundled definitions off must preserve the exact Pokemon and mail.
-local a=Mon.new(data,'KC_HONCHKROW',30,{nickname='CROW'})
-local b=Mon.new(data,'KC_MISMAGIUS',30,{nickname='WITCH'})
+-- A saved 0.37.83 KC_ Pokemon with no catalog species loaded is kept safely
+-- aside, exact Pokemon and mail; once the catalog species is there it comes
+-- back as that species, in its slot.
+local a=Mon.new(data,'MURKROW',30,{nickname='CROW'}); a.species='KC_HONCHKROW'
+local b=Mon.new(data,'MISDREAVUS',30,{nickname='WITCH'}); b.species='KC_MISMAGIUS'
 local guardSave={party={a,b},boxes={},mail={party={[2]={message='SAFE'}}}}
-local defA,defB=data.pokemon.KC_HONCHKROW,data.pokemon.KC_MISMAGIUS
-data.pokemon.KC_HONCHKROW,data.pokemon.KC_MISMAGIUS=nil,nil
+local defA,defB=data.pokemon.HONCHKROW,data.pokemon.MISMAGIUS
+data.pokemon.HONCHKROW,data.pokemon.MISMAGIUS=nil,nil
 local hidden=dusk.support.protect(guardSave,game)
-T.eq(hidden,2,'disabled species are safely stored')
+T.eq(hidden,2,'old species are safely stored while the catalog one is absent')
 T.eq(#guardSave.party,0,'unavailable species leave active party')
 local stored=Serializer.decode(Serializer.encode(guardSave))
-data.pokemon.KC_HONCHKROW,data.pokemon.KC_MISMAGIUS=defA,defB
+data.pokemon.HONCHKROW,data.pokemon.MISMAGIUS=defA,defB
 local _,restored=dusk.support.protect(stored,game)
-T.eq(restored,2,'reenabled species restored from serialized hidden storage')
+T.eq(restored,2,'held-aside Pokemon come back once the catalog species is registered')
 T.eq(stored.party[1].nickname,'CROW','original order restored')
+T.eq(stored.party[1].species,'HONCHKROW','comes back as the catalog HONCHKROW')
 T.eq(stored.party[2].nickname,'WITCH','second Pokemon preserved')
+T.eq(stored.party[2].species,'MISMAGIUS','comes back as the catalog MISMAGIUS')
 T.eq(stored.mail.party[2].message,'SAFE','held mail restored with its Pokemon')
+data.pokemon.HONCHKROW,data.pokemon.MISMAGIUS=nil,nil
 local unexpected=0
 for _,err in ipairs(r.errors or {}) do
-  if not tostring(err):find('Bundled evolutions are disabled',1,true)
+  if not tostring(err):find('now come from Expanded Species',1,true)
       and not (companions and tostring(err):match('^gold_dev_kit: GDK v')) then
     unexpected=unexpected+1; print('LOAD_ERROR',err)
   end

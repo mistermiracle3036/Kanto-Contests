@@ -115,14 +115,17 @@ for _,row in ipairs(data.pokemon.MURKROW.evolutions or {}) do
 end
 local Items=require('src.core.gen2.ItemEffects')
 T.check(not Items.useOnMon(dusk.item,{species='MISDREAVUS'},data).used,'off without another provider safely refuses stone')
+-- 0.37.84: the target is the shared catalog id, never a display-name match.
 local other={name='MISMAGIUS',id='OTHER_MISMAGIUS'}
 data.pokemon.OTHER_MISMAGIUS=other
+T.check(not Items.useOnMon(dusk.item,{species='MISDREAVUS'},data).used,'a species merely NAMED Mismagius is not a target')
+local catalog={name='MISMAGIUS',id='MISMAGIUS'}
+data.pokemon.MISMAGIUS=catalog
 local result=Items.useOnMon(dusk.item,{species='MISDREAVUS'},data)
-T.check(result.used,'off can use compatible external species')
-T.eq(result.evolution.into,'OTHER_MISMAGIUS','external target selected without dependency')
-T.check(data.pokemon.OTHER_MISMAGIUS==other,'foreign definition preserved')
-data.pokemon.AMBIGUOUS_MISMAGIUS={name='MISMAGIUS'}
-T.check(not Items.useOnMon(dusk.item,{species='MISDREAVUS'},data).used,'ambiguous external species fail without consuming stone')
+T.check(result.used,'the catalog MISMAGIUS is the target')
+T.eq(result.evolution.into,'MISMAGIUS','catalog id selected without a dependency')
+T.check(data.pokemon.OTHER_MISMAGIUS==other and data.pokemon.MISMAGIUS==catalog,'foreign definitions preserved')
+data.pokemon.MISMAGIUS=nil
 T.check(dusk.needed('MASTER'),'species-off retains Fantina challenge')
 T.eq(#r.errors,0,'off loads without errors')
 r.release();T.finish('bundled species off')

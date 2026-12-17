@@ -63,9 +63,9 @@ return {
     used = { "CONTESTS" },
     characters = {
       { credit = "Buck", files = { kanto_contests = { walk = "assets/buck.png" } }, name = "Buck", pal = 0, used = { "CONTESTS" }, walk = "buck.png", walkBy = "bloodless" },
-      { battleBy = "bloodless", credit = "Honchkrow", files = { kanto_contests = { front = "assets/honchkrow_front.png" } }, front = "honchkrow_front.png", monColors = { { 255, 255, 255 }, { 247, 181, 16 }, { 58, 66, 156 }, { 0, 0, 0 } }, name = "Honchkrow", used = { "CONTESTS" } },
+      { battleBy = "bloodless", credit = "Honchkrow", front = "honchkrow_front.png", monColors = { { 255, 255, 255 }, { 247, 181, 16 }, { 58, 66, 156 }, { 0, 0, 0 } }, name = "Honchkrow", used = { "CONTESTS" } },
       { credit = "Maylene", files = { kanto_contests = { walk = "assets/maylene.png" } }, name = "Maylene", pal = 0, used = { "CONTESTS" }, walk = "maylene.png", walkBy = "bloodless" },
-      { battleBy = "bloodless, SoupPotato", credit = "Mismagius", files = { kanto_contests = { front = "assets/mismagius_front.png" } }, front = "mismagius_front.png", monColors = { { 255, 255, 255 }, { 230, 41, 140 }, { 66, 49, 99 }, { 0, 0, 0 } }, name = "Mismagius", used = { "CONTESTS" } },
+      { battleBy = "bloodless, SoupPotato", credit = "Mismagius", front = "mismagius_front.png", monColors = { { 255, 255, 255 }, { 230, 41, 140 }, { 66, 49, 99 }, { 0, 0, 0 } }, name = "Mismagius", used = { "CONTESTS" } },
       { credit = "Veteran M", files = { kanto_contests = { walk = "assets/veteran_m.png", walkColour = true } }, name = "Veteran M", pal = 1, used = { "CONTESTS" }, walk = "veteran_m.png", walkBy = "bloodless" },
     },
     source = "sprites/REGISTRY.json" },
@@ -273,7 +273,7 @@ return {
     mods = { "Contests" },
     used = { "CONTESTS" },
     characters = {
-      { battleBy = "bloodless, SoupPotato", credit = "Mismagius", files = { kanto_contests = { front = "assets/mismagius_front.png" } }, front = "mismagius_front.png", monColors = { { 255, 255, 255 }, { 230, 41, 140 }, { 66, 49, 99 }, { 0, 0, 0 } }, name = "Mismagius", used = { "CONTESTS" } },
+      { battleBy = "bloodless, SoupPotato", credit = "Mismagius", front = "mismagius_front.png", monColors = { { 255, 255, 255 }, { 230, 41, 140 }, { 66, 49, 99 }, { 0, 0, 0 } }, name = "Mismagius", used = { "CONTESTS" } },
     },
     source = "sprites/REGISTRY.json" },
   { artist = "TeamHistoryWaffles",

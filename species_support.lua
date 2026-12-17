@@ -623,18 +623,56 @@ return function(mod, ownedIds)
     rebuildPokedex(data,data.pokemon,ids)
     installVisuals(data,data.pokemon,ids)
   end
+  -- 0.37.84: the private ids are no longer registered. A saved Pokemon of a
+  -- private id becomes the shared catalog species once that one is
+  -- registered and the private one is not, everything else on it kept. This
+  -- is the same rule as Expanded Species' renameLegacySpecies (0.11.0), so
+  -- whichever runs first the result is the same; this copy also covers the
+  -- Pokemon this guard already holds aside, which Expanded Species cannot see.
+  local LEGACY = { KC_MISMAGIUS="MISMAGIUS", KC_HONCHKROW="HONCHKROW" }
+  local function renameLegacy(save, pokemon, guardian)
+    local renamed = 0
+    local function target(species)
+      local to = LEGACY[species]
+      if to and pokemon[to] and not pokemon[species] then return to end
+    end
+    eachActiveSaveMon(save,function(mon)
+      local to = type(mon)=="table" and target(mon.species)
+      if to then mon.species=to; renamed=renamed+1 end
+    end)
+    for _,entry in ipairs(guardian.missing) do
+      local mon = type(entry)=="table" and entry.mon
+      local to = type(mon)=="table" and target(mon.species)
+      if to then mon.species, entry.species = to, to; renamed=renamed+1 end
+    end
+    local dex = type(save.pokedex)=="table" and save.pokedex or nil
+    if dex then
+      for from in pairs(LEGACY) do
+        local to = target(from)
+        if to then
+          for _,key in ipairs({"seen","caught","owned"}) do
+            local flags = dex[key]
+            if type(flags)=="table" and flags[from] then flags[to]=true end
+          end
+        end
+      end
+    end
+    return renamed
+  end
+  api.renameLegacy = renameLegacy
   function api.protect(save, game)
     if not (save and game and game.data and game.data.pokemon) then return 0,0 end
     if mod.exports.restoreContestParty then mod.exports.restoreContestParty(save) end
     local pokemon=game.data.pokemon
     local guardian=saveGuardian(save)
     catalogLiveSpecies(guardian,pokemon)
+    renameLegacy(save,pokemon,guardian)
     local restored=restoreAvailable(save,pokemon,guardian)
     local hidden=quarantineMissing(save,pokemon,guardian)
     eachActiveSaveMon(save,function(mon) stampOwnedMon(mon,pokemon,guardian.catalog) end)
     if hidden>0 then
       require("src.mods.Runtime").reportError(mod.id,
-        "Bundled evolutions are disabled. Your affected Pokemon are kept safely; enable Bundled evolutions and relaunch to restore them.")
+        "HONCHKROW and MISMAGIUS now come from Expanded Species. Your affected Pokemon are kept safely; add Expanded Species and relaunch to restore them.")
     end
     return hidden,restored
   end

@@ -1,18 +1,18 @@
 -- Fantina's first MASTER victory, independent of the Grand Hall quest.
 return function(mod)
   local ID = "KC_DUSK_STONE"
+  -- 0.37.84: Contests no longer registers HONCHKROW or MISMAGIUS of its own.
+  -- The shared catalog's MISMAGIUS and HONCHKROW (Expanded Species) are the
+  -- one identity, and the Dusk Stone evolves into them. The old private ids
+  -- stay guarded so a saved one is never lost: species_support renames it to
+  -- the catalog id once that species is registered, and keeps it safely
+  -- aside until then.
   local speciesIds = { KC_HONCHKROW=true, KC_MISMAGIUS=true }
+  local CATALOG = { MURKROW="HONCHKROW", MISDREAVUS="MISMAGIUS" }
   local function module(name)
     return assert(load(assert(mod:read(name)), "@kanto_contests/"..name))()
   end
   local support = module("species_support.lua")(mod, speciesIds)
-  -- Dex renumbering at priority 0, as before 0.37.65; the protector itself
-  -- listens at -90 inside species_support.lua.
-  mod.events:on("game.ready", function(ctx)
-    support.reconcile(ctx and ctx.game or mod.game)
-  end)
-  local mode = mod.options:get("expanded_species")
-  local owned = {}
   -- Resolve the provider's identity, never a display name or a virtual dex.
   -- Loader.find excludes disabled/failed mods. The optional dependency makes
   -- these exports available before we decide which fallback species to load.
@@ -24,57 +24,23 @@ return function(mod)
     local id = slot and ex.idOfSlot(slot)
     if id and pokemon[id] and not speciesIds[id] then return id end
   end
-  local registered = {}
-  for _,name in ipairs({"HONCHKROW","MISMAGIUS"}) do
-    local dex = mod.content.pokemon
-    local pokemon = setmetatable({}, {__index=function(_,id) return dex:get(id) end})
-    registered["KC_"..name] = mode ~= false and
-      (mode == true or not woobleTarget(pokemon,name))
-  end
   local api = { item=ID, sprite="SPRITE_KC_FANTINA", support=support }
   -- Blaklyte's commissioned walker, identical to Indigo Conference 1.1.55:
   -- source purple and the updated Crystal skin tone, with transparent background.
   mod.content.sprites:register(api.sprite,{id=api.sprite,
     image=mod.assets:path("assets/fantina.png"),frames=6,walker=true,
     spriteType="WALKING_SPRITE",palette="PAL_OW_PINK",paletteId=4,trueColor=true})
-  do
-    for _,row in ipairs(module("dusk_species.lua")) do
-      if registered[row.id] then
-      owned[#owned+1]=row.id
-      local slug,base=row.slug,row.cryBase
-      row.slug,row.cryBase=nil,nil
-      mod.content.cries:register(row.id,{base=base})
-      row.cry,row.picSize=row.id,7
-      row.spriteFront=mod.assets:path("assets/"..slug.."_front.png")
-      row.spriteBack=mod.assets:path("assets/"..slug.."_back.png")
-      -- 0.37.50 (2026-10-11): the pre-evolution's
-      -- vanilla party icon, not Polished Crystal's per-species icon art,
-      -- which has no named artist. MURKROW -> ICON_BIRD, MISDREAVUS ->
-      -- ICON_GHOST (crystal icons.lua); species_support's installVisuals
-      -- maps the species to that species' icon.
-      row.iconFallback=base
-      support.register(row)
-      end
-    end
-  end
+  -- The target is read from the loaded game at the moment the stone is used:
+  -- the catalog id when it is registered, else WoobleDex's own species, else
+  -- nothing ("It won't have any effect."). It never asks whether another mod
+  -- is installed, and there is no static evolution row, because the species
+  -- may be registered by a mod that loads after this one.
   function api.target(data, base)
-    local name=({MURKROW="HONCHKROW",MISDREAVUS="MISMAGIUS"})[base]
+    local name=CATALOG[base]
     if not name then return nil end
     local pokemon=data and data.pokemon or {}
-    if mode == true and pokemon["KC_"..name] then return "KC_"..name end
-    local preferred = woobleTarget(pokemon,name)
-    if preferred then return preferred end
-    if registered["KC_"..name] and pokemon["KC_"..name] then return "KC_"..name end
-    -- With our species switched off, a compatible pack can supply the target.
-    -- Never overwrite its records or guess between multiple matching species.
-    local match
-    for id,row in pairs(pokemon) do
-      if not speciesIds[id] and type(row)=="table" and tostring(row.name):upper()==name then
-        if match then return nil end
-        match=id
-      end
-    end
-    return match
+    if type(pokemon[name])=="table" then return name end
+    return woobleTarget(pokemon,name)
   end
   mod.content.items:register(ID,{id=ID,name="DUSK STONE",price=0,
     description="Evolves certain<NEXT>kinds of POKéMON.",
@@ -87,13 +53,6 @@ return function(mod)
       end
       return {used=true,evolution={method="EVOLVE_ITEM",item=ID,into=target}}
     end})
-  do
-    for base,target in pairs({MURKROW="KC_HONCHKROW",MISDREAVUS="KC_MISMAGIUS"}) do
-      if registered[target] then
-      mod.content.pokemon:patch(base,{evolutions={__append={{method="EVOLVE_ITEM",item=ID,into=target}}}})
-      end
-    end
-  end
   local function state(save)
     if not save then return {} end
     save.kcFantinaChallenge=save.kcFantinaChallenge or {}
@@ -119,12 +78,11 @@ return function(mod)
     return s.won and s.pending and not s.given and mod.options:get("dusk_stone_reward")~=false
   end
   -- 0.37.58: with WoobleDex supplying BOTH species, she gives its own
-  -- DUSK_STONE, so a player only ever sees one kind. ON keeps ours, because
-  -- ON means our species and WoobleDex's stone evolves into its own
-  -- (TODO/CONFIRM). An old KC_DUSK_STONE still works.
+  -- DUSK_STONE, so a player only ever sees one kind. An old KC_DUSK_STONE
+  -- still works.
   function api.giftItem(data)
     local pokemon = data and data.pokemon or {}
-    if mode ~= true and data and data.items and data.items.DUSK_STONE
+    if data and data.items and data.items.DUSK_STONE
         and woobleTarget(pokemon,"HONCHKROW") and woobleTarget(pokemon,"MISMAGIUS") then
       return "DUSK_STONE"
     end
@@ -137,7 +95,7 @@ return function(mod)
     s.given,s.pending=true,false
     return true
   end
-  api.owns={pokemon=owned,items={ID},
+  api.owns={items={ID},
     saveFields={"kcFantinaChallenge"}}
   return api
 end

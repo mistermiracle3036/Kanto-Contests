@@ -89,7 +89,9 @@
   stereo, 48 kHz, 24-bit. (0.34.8-0.34.10 shipped a different clip,
   Freesound #478411 by thaighaudio, CC0; it is no longer included.)
 
-## Polished Crystal species in 0.37.0
+## Polished Crystal species, 0.37.0 to 0.37.83
+
+Since 0.37.84 these files no longer ship: Honchkrow and Mismagius come from Expanded Species, which carries its own credits. The record below is kept for the versions that did ship them.
 
 Honchkrow and Mismagius artwork and data are adapted from Polished Crystal by Rangi42 and contributors: https://github.com/Rangi42/polishedcrystal . Source revision: `79db6f5c5e048bf191ac586a5e2197ce33e7001f`.
 

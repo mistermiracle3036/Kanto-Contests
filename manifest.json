@@ -1,7 +1,7 @@
 {
   "id": "kanto_contests",
   "name": "Contests",
-  "version": "0.37.83",
+  "version": "0.37.84",
   "api": 2,
   "games": [
     "gen1",
@@ -20,6 +20,6 @@
   "dependencies": [],
   "optional_dependencies": ["national_dex_gen3"],
   "conflicts": [],
-  "description": "Five contest categories, four Johto ranks, PokeSnacks, scarves and rival coordinators. Challenge Fantina at MASTER rank and earn a Dusk Stone. Includes optional Honchkrow and Mismagius support; no species-framework dependency.",
+  "description": "Five contest categories, four Johto ranks, PokeSnacks, scarves and rival coordinators. Challenge Fantina at MASTER rank and earn a Dusk Stone. The Dusk Stone evolves Murkrow and Misdreavus into Expanded Species' Honchkrow and Mismagius.",
   "assets_transforms": "transforms.lua"
 }

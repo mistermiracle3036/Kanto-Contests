@@ -28,25 +28,20 @@ The evolution screen's text pages advance on their own after a moment, without w
 
 ## Honchkrow and Mismagius
 
-Both species are bundled with the mod: stats, types, Pokédex entries, battle sprites, party icons and cries (both borrowed from Murkrow and Misdreavus) and a move list. No other download or species framework is needed. This is not a dex expansion: only these two evolutions are added, and neither appears in the wild.
+Since 0.37.84 this mod adds no species of its own. Honchkrow and Mismagius come from **Expanded Species**, the one shared copy every mod uses, with its stats, Pokédex entries, art and moves. The Dusk Stone evolves into those. Without Expanded Species it uses WoobleDex's Honchkrow and Mismagius if WoobleDex is installed; with neither, the stone does nothing and is kept.
 
-The move lists are what the Gen 2 engine can carry, not the complete modern learnsets. Honchkrow knows Pursuit, Haze and Wing Attack at level 1, learns Swagger at 25 and Perish Song at 55. Mismagius knows Shadow Ball, Flamethrower, Growl, Teleport and Confusion at level 1 and learns nothing later. Moves a pre-evolution learns by level are governed by your game's own data, so a Crystal Murkrow still gets Pursuit at 11. On evolving, the game offers only the moves the new form learns at that exact level, as it does for every evolution, so a Honchkrow made at level 30 learns nothing new on the spot.
+Earlier versions carried their own copies (`KC_HONCHKROW` and `KC_MISMAGIUS`). **If you own one from an earlier version**, it becomes Expanded Species' Honchkrow or Mismagius the next time you load, in the same slot, with its nickname, level, moves, held item, mail and contest wins. Until Expanded Species is installed, the mod keeps it safely in a protected store inside the save and says so in MODS ERRS; add Expanded Species and relaunch, and it comes back.
 
-Their internal ids are `KC_HONCHKROW` and `KC_MISMAGIUS`; the stone is `KC_DUSK_STONE`. Because the mod can add species to a save, it is marked as affecting link compatibility.
+The stone is `KC_DUSK_STONE`. Because the mod can add items to a save, it is marked as affecting link compatibility.
 
-## The switches
+## The switch
 
 | Option | Default | Effect |
 |---|---|---|
 | Dusk Stone reward | On | Award the stone for the first MASTER win against her. Turning it off before that win completes the challenge without a stone. |
-| Bundled evolutions | On | Register the two species and the stone evolutions. Turn it off to use another pack's Honchkrow and Mismagius instead, then fully quit and relaunch. |
-
-With **Bundled evolutions off**, the mod adds neither species nor the evolution entries. The Dusk Stone will still evolve a Murkrow or Misdreavus into another pack's Honchkrow or Mismagius if that pack names them uniquely; if no such species exists the stone does nothing and is kept. Turn the reward off too if you do not want the item at all.
-
-**If you already own a Honchkrow or Mismagius from this mod when you switch the species off**, the mod lifts them out of your party, boxes and day-care into a protected store inside the save, with their data and any mail, and tells you so in MODS ERRS. Switch the species back on and they return to where they were, or to the first free slot if that one is taken. They are never converted into another pack's species.
 
 **If you remove the mod entirely**, nothing of it runs, and the engine's own save check takes over: any Pokémon whose species the game no longer knows is set aside in the save's orphan list, with a report on load saying how many. They are not deleted. Reinstall the mod and the engine puts them back on its next load, into the PC boxes rather than the party (if every box is full they wait). The Dusk Stone item is set aside and returned the same way, to the bag or the PC. Do not trade an evolved one to a game that never had the mod.
 
 ## Credits
 
-Fantina's overworld walker was commissioned from **Blaklyte** and is the same sheet Indigo Plateau Conference uses, in her approved colours. Honchkrow's and Mismagius's art and data are adapted from **Polished Crystal** by Rangi42 and contributors: Honchkrow by **bloodless (BloodlessNS)**, Mismagius by **bloodless with SoupPotato**. The species registration and save protection adapt **Expanded Species** by Mister Miracle under the MIT licence. Full detail in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+Fantina's overworld walker was commissioned from **Blaklyte** and is the same sheet Indigo Plateau Conference uses, in her approved colours. Honchkrow's and Mismagius's art is Expanded Species' and is credited there. The save protection adapts **Expanded Species** by Mister Miracle under the MIT licence. Full detail in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).

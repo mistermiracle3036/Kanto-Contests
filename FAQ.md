@@ -22,11 +22,11 @@ Win a MASTER contest with Fantina as an opponent. She is guaranteed until that f
 
 <details><summary>Spoilers: can I use another dex expansion for the MASTER challenge's Pokémon?</summary>
 
-Bundled evolutions defaults to Auto: WoobleDex supplies HONCHKROW and MISMAGIUS when available, and Contests supplies each missing species. On explicitly selects our bundled versions. Off loads neither bundled species and uses WoobleDex, or a uniquely named target from another pack. Existing saved On/Off choices are preserved; select Auto to adopt the new default. Fully quit and relaunch after changing.
+Since 0.37.84 Contests adds no species of its own. The contest Dusk Stone (`KC_DUSK_STONE`) evolves into Expanded Species' HONCHKROW and MISMAGIUS, or into WoobleDex's when Expanded Species is not installed. With neither, it does nothing and is kept.
 
-When WoobleDex supplies both HONCHKROW and MISMAGIUS and the setting is Auto or Off, Fantina gives WoobleDex's own Dusk Stone (`DUSK_STONE`), so you only ever see one kind. On On, or without WoobleDex, she gives the contest Dusk Stone (`KC_DUSK_STONE`), which evolves into our bundled species. A contest Dusk Stone you already have keeps working. Neither mod overwrites the other's item.
+When WoobleDex supplies both HONCHKROW and MISMAGIUS, Fantina gives WoobleDex's own Dusk Stone (`DUSK_STONE`), so you only ever see one kind. A contest Dusk Stone you already have keeps working. Neither mod overwrites the other's item.
 
-Existing bundled Pokémon are protected separately when their species is not loaded, including in WoobleDex's expanded PC boxes. Set Bundled evolutions to On and relaunch to restore them. They are never automatically converted into another pack's IDs. With On, both providers' species can coexist and WoobleSpawns can select both; Auto avoids those duplicates when WoobleDex supplies both species.
+A Honchkrow or Mismagius from an earlier Contests becomes Expanded Species' one on load, in its slot, everything on it kept, including in WoobleDex's expanded PC boxes. Without Expanded Species it is kept safely aside until you add it.
 </details>
 
 <details><summary>An NPC faces me, but nothing happens.</summary>

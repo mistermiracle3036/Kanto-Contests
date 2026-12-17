@@ -1,9 +1,19 @@
 # Changelog
 
-## 0.37.83
+## 0.37.84
 
 **Updating from 0.37.62?** Here is everything since the last release.
 
+- **Honchkrow and Mismagius now come from Expanded Species.** Contests no
+  longer adds its own copies, so there is only ever one Honchkrow and one
+  Mismagius in your game. The Dusk Stone evolves Murkrow and Misdreavus into
+  Expanded Species' ones; without it, the stone does nothing and is kept.
+  A Honchkrow or Mismagius you already own becomes Expanded Species' one
+  the next time you load, in the same place, with its nickname, level,
+  moves, held item, mail and contest wins. Honchkrow takes Expanded
+  Species' animated art, and both use its Pokedex entries and move lists.
+  The "Bundled evolutions" option is gone, as there is nothing left to
+  switch.
 - **Three contest lobbies redrawn on Gold, Silver and Crystal.** In
   Ecruteak, Cianwood and Blackthorn there is now always a way round the
   waiting line, even when three people are queuing. Ecruteak keeps one
@@ -79,9 +89,15 @@
   green, and the stadium boy and girl) now list their artists, MOLLY and
   NolanKrawczak.
 
+New in this version: Honchkrow and Mismagius come from Expanded Species
+(above).
+
+## 0.37.83
+
 New in this version: the Ecruteak, Cianwood and Blackthorn lobbies are
 redrawn on Gold and Silver too, matching Crystal, and a Gold or Silver game
-saved on Blackthorn's back wall loads one step down.
+saved on Blackthorn's back wall loads one step down. (Everything since
+0.37.62 is listed under 0.37.84.)
 
 ## 0.37.82
 

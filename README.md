@@ -12,7 +12,9 @@ Download the mod ZIP from [Releases](../../releases/latest), then choose launche
 
 No other mod is required. Use a current engine; the manifest keeps an old lower bound for compatibility, but the Johto circuit has only been tested on recent releases.
 
-**Works with WoobleDex.** With WoobleDex installed, Contests uses its Honchkrow and Mismagius by default and adds its own only for a species WoobleDex does not supply. Fantina then gives WoobleDex's own Dusk Stone, so there is only one kind, and a POKeMON introduced on stage shows its WoobleDex art. The *Bundled evolutions* option (AUTO / ON / OFF, below) changes this.
+**Honchkrow and Mismagius come from Expanded Species.** The MASTER challenge's Dusk Stone evolves Murkrow and Misdreavus into the Honchkrow and Mismagius that Expanded Species adds. Without it, the stone does nothing and is kept.
+
+**Works with WoobleDex.** Without Expanded Species, the Dusk Stone uses WoobleDex's Honchkrow and Mismagius. When WoobleDex supplies both, Fantina gives WoobleDex's own Dusk Stone, so there is only one kind, and a POKeMON introduced on stage shows its WoobleDex art.
 
 ## The circuit
 
@@ -121,7 +123,6 @@ In the launcher under MODS → Contests → OPTIONS.
 | Option | Default | Effect |
 |---|---|---|
 | Dusk Stone reward | On | Award the stone for the first MASTER win against her. Off before that win completes the challenge without it. |
-| Bundled evolutions | Auto | Prefer WoobleDex's HONCHKROW and MISMAGIUS when provided; otherwise load our fallback for each missing species. On explicitly uses ours; Off uses external packs only. Fully quit and relaunch after changing. |
 
 What each does to a save, and what happens if the mod is removed, is in [docs/MASTER_CHALLENGE.md](docs/MASTER_CHALLENGE.md).
 </details>
